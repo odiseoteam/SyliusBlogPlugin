@@ -1,7 +1,13 @@
 import StarterKit from '@tiptap/starter-kit';
+import { BubbleMenu } from '@tiptap/extension-bubble-menu';
+import { FloatingMenu } from '@tiptap/extension-floating-menu';
 import { TableKit } from '@tiptap/extension-table';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Placeholder } from '@tiptap/extensions';
+import { SlashMenu } from './block_menu.js';
+import { Callout } from './callout.js';
+import { BlockMover } from './drag_handle.js';
+import { Faq, FaqAnswer, FaqItem, FaqKeymap, FaqQuestion } from './faq.js';
 import { Gallery } from './gallery.js';
 import { Html } from './html.js';
 import { Image } from './image.js';
@@ -11,8 +17,20 @@ import { Video } from './video.js';
 
 export const ALIGNMENTS = ['left', 'center', 'right'];
 
-/** The nodes and marks the blog can draw. */
-export function createExtensions({ placeholder = '', labels = {}, describeProduct = null, mediaUrl = () => null } = {}) {
+/**
+ * The nodes and marks the blog can draw, and the menus of the editor: `blockMenu` for "/", `insertButton` for
+ * the "+" of an empty paragraph, `bubbleMenu` over the selected text and `dragHandle` beside each block.
+ */
+export function createExtensions({
+    placeholder = '',
+    labels = {},
+    describeProduct = null,
+    mediaUrl = () => null,
+    blockMenu = null,
+    insertButton = null,
+    bubbleMenu = null,
+    dragHandle = null,
+} = {}) {
     return [
         StarterKit.configure({
             heading: { levels: [2, 3, 4] },
@@ -24,14 +42,33 @@ export function createExtensions({ placeholder = '', labels = {}, describeProduc
             },
         }),
         TableKit.configure({ table: { resizable: false } }),
-        Placeholder.configure({ placeholder }),
+        // Marks the empty blocks inside others too, for the placeholders of the questions and answers.
+        Placeholder.configure({ placeholder, includeChildren: true }),
         TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ALIGNMENTS }),
         Video.configure({ label: labels.video ?? 'Video' }),
         Html.configure({ label: labels.html ?? 'HTML' }),
         Product.configure({ label: labels.product ?? 'Product', describe: describeProduct }),
         Image.configure({ label: labels.image ?? 'Image', missingAlt: labels.missingAlt ?? 'No alt text', url: mediaUrl }),
         Gallery.configure({ label: labels.gallery ?? 'Gallery', missingAlt: labels.missingAlt ?? 'No alt text', url: mediaUrl }),
+        Callout.configure({ label: labels.calloutTone ?? 'Tone', tones: labels.tones ?? {} }),
+        Faq.configure({ label: labels.faq ?? 'FAQ', add: labels.faqAdd ?? 'Add a question' }),
+        FaqItem,
+        FaqQuestion.configure({ placeholder: labels.faqQuestion ?? '' }),
+        FaqAnswer.configure({ placeholder: labels.faqAnswer ?? '' }),
+        FaqKeymap,
+        BlockMover.configure({ handle: dragHandle }),
+        SlashMenu.configure({ menu: blockMenu }),
+        ...(insertButton ? [FloatingMenu.configure({ element: insertButton, options: { placement: 'left', offset: 4 } })] : []),
+        ...(bubbleMenu ? [BubbleMenu.configure({ element: bubbleMenu, shouldShow: showsBubbleMenu })] : []),
     ];
+}
+
+/** Over a selection of text that marks can format, while the editor has the focus. */
+function showsBubbleMenu({ editor, state }) {
+    const { selection } = state;
+
+    return editor.isEditable && editor.view.hasFocus() && !selection.empty && selection.$from.parent.inlineContent
+        && !selection.$from.parent.type.spec.code && selection.$from.parent.type.allowsMarkType(state.schema.marks.bold);
 }
 
 /** The JSON to save: nothing for an empty document, and without the empty paragraphs at its end. */

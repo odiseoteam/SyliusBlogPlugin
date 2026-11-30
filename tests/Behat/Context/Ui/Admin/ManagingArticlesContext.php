@@ -106,6 +106,30 @@ final class ManagingArticlesContext implements Context
         $this->resolveCurrentPage()->useContentEditorTool($tool, $localeCode);
     }
 
+    #[When('I insert :block with the slash menu in its content in :localeCode')]
+    public function iInsertWithTheSlashMenuInItsContentIn(string $block, string $localeCode): void
+    {
+        $this->resolveCurrentPage()->insertWithSlashMenu($block, $localeCode);
+    }
+
+    #[When('I insert :block with the plus button in its content in :localeCode')]
+    public function iInsertWithThePlusButtonInItsContentIn(string $block, string $localeCode): void
+    {
+        $this->resolveCurrentPage()->insertWithPlusButton($block, $localeCode);
+    }
+
+    #[When('I move the current block up in its content in :localeCode')]
+    public function iMoveTheCurrentBlockUpInItsContentIn(string $localeCode): void
+    {
+        $this->resolveCurrentPage()->moveContentBlockUp($localeCode);
+    }
+
+    #[When('I set the tone of the callout to :tone in its content in :localeCode')]
+    public function iSetTheToneOfTheCalloutToInItsContentIn(string $tone, string $localeCode): void
+    {
+        $this->resolveCurrentPage()->setCalloutTone($tone, $localeCode);
+    }
+
     #[When('I add the video :url to its content in :localeCode')]
     public function iAddTheVideoToItsContentIn(string $url, string $localeCode): void
     {

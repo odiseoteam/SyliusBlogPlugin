@@ -54,7 +54,6 @@
         {{ _self.command('odiseo_blog.ui.editor.ordered_list', 'list-numbers', {command: 'orderedList'}) }}
         {{ _self.command('odiseo_blog.ui.editor.blockquote', 'blockquote', {command: 'blockquote'}) }}
         {{ _self.command('odiseo_blog.ui.editor.code_block', 'source-code', {command: 'codeBlock'}) }}
-        {{ _self.command('odiseo_blog.ui.editor.horizontal_rule', 'separator-horizontal', {command: 'horizontalRule'}) }}
     </div>
     <div class="btn-group">
         {{ _self.command('odiseo_blog.ui.editor.align_left', 'align-left', {align: 'left'}) }}
@@ -65,17 +64,13 @@
         custom_trigger: button.default({text: 'odiseo_blog.ui.editor.table'|trans, icon: 'odiseo-blog:table', icon_only: true, class: 'btn-ghost-secondary dropdown-toggle', attr: {title: 'odiseo_blog.ui.editor.table'|trans, 'aria-label': 'odiseo_blog.ui.editor.table'|trans, 'aria-haspopup': 'true'}}),
         content: table_actions,
     }) }}
-    <div class="btn-group">
-        {% if media_upload_url %}
-            {{ _self.command('odiseo_blog.ui.editor.image', 'photo', {dialog: 'image'}) }}
-            {{ _self.command('odiseo_blog.ui.editor.gallery', 'library-photo', {dialog: 'gallery'}) }}
-        {% endif %}
-        {{ _self.command('odiseo_blog.ui.editor.video', 'movie', {dialog: 'video'}) }}
-        {{ _self.command('odiseo_blog.ui.editor.html', 'html', {dialog: 'html'}) }}
-        {% if product_search_url %}
-            {{ _self.command('odiseo_blog.ui.editor.product', 'shopping-bag', {dialog: 'product'}) }}
-        {% endif %}
-    </div>
+    {# The "/" menu and the "+" button offer these same blocks. #}
+    {% set blocks %}{% hook 'odiseo_blog.admin.content_editor.blocks' %}{% endset %}
+    {{ dropdown.default({
+        custom_trigger: button.default({text: 'odiseo_blog.ui.editor.insert'|trans, icon: 'odiseo-blog:plus', class: 'btn-ghost-secondary dropdown-toggle', attr: {'aria-haspopup': 'true'}}),
+        content: blocks,
+        class: 'odiseo-blog-editor__blocks',
+    }) }}
     <div class="btn-group ms-auto">
         {{ _self.command('odiseo_blog.ui.editor.undo', 'arrow-back-up', {command: 'undo'}) }}
         {{ _self.command('odiseo_blog.ui.editor.redo', 'arrow-forward-up', {command: 'redo'}) }}

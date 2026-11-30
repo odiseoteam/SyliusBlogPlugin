@@ -93,6 +93,26 @@ services:
             - '@odiseo_blog.content.html_sanitizer'
         tags: ['odiseo_blog.content_node']
 
+    odiseo_blog.content.node.callout:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\CalloutNode
+        tags: ['odiseo_blog.content_node']
+
+    odiseo_blog.content.node.faq:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\FaqNode
+        tags: ['odiseo_blog.content_node']
+
+    odiseo_blog.content.node.faq_item:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\FaqItemNode
+        tags: ['odiseo_blog.content_node']
+
+    odiseo_blog.content.node.faq_question:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\FaqQuestionNode
+        tags: ['odiseo_blog.content_node']
+
+    odiseo_blog.content.node.faq_answer:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\FaqAnswerNode
+        tags: ['odiseo_blog.content_node']
+
     odiseo_blog.content.mark.bold:
         class: Odiseo\SyliusBlogPlugin\Content\Marks\BoldMark
         tags: ['odiseo_blog.content_mark']

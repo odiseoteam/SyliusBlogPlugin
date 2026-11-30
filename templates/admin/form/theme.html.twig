@@ -16,6 +16,18 @@
         invalidGallery: 'odiseo_blog.ui.editor.invalid_gallery'|trans,
         uploading: 'odiseo_blog.ui.editor.uploading'|trans,
         uploadFailed: 'odiseo_blog.ui.editor.upload_failed'|trans,
+        callout: 'odiseo_blog.ui.editor.callout'|trans,
+        calloutTone: 'odiseo_blog.ui.editor.callout_tone'|trans,
+        tones: {
+            info: 'odiseo_blog.ui.editor.tone_info'|trans,
+            success: 'odiseo_blog.ui.editor.tone_success'|trans,
+            warning: 'odiseo_blog.ui.editor.tone_warning'|trans,
+            danger: 'odiseo_blog.ui.editor.tone_danger'|trans,
+        },
+        faq: 'odiseo_blog.ui.editor.faq'|trans,
+        faqAdd: 'odiseo_blog.ui.editor.faq_add'|trans,
+        faqQuestion: 'odiseo_blog.ui.editor.faq_question'|trans,
+        faqAnswer: 'odiseo_blog.ui.editor.faq_answer'|trans,
     } -%}
     {# Kept as is when the live form re-renders, so the editor survives. #}
     <div id="{{ id }}_editor" class="mb-3 odiseo-blog-editor" data-live-ignore {{ stimulus_controller('odiseo-blog-editor', {
@@ -39,6 +51,7 @@
         <div class="form-hint" data-odiseo-blog-editor-target="stats" aria-live="polite" hidden></div>
         <div data-odiseo-blog-editor-target="help">{{ form_help(form) }}</div>
         {{ form_errors(form) }}
+        {{ include('@OdiseoSyliusBlogPlugin/admin/form/content_editor/menus.html.twig') }}
         {{ include('@OdiseoSyliusBlogPlugin/admin/form/content_editor/dialog.html.twig') }}
     </div>
 {% endblock %}

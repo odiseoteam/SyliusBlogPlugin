@@ -19,6 +19,7 @@ contents, the word count and the reading time.
 | --- | --- |
 | Text nodes | `paragraph` and `heading` (levels 2 to 4), both with an optional `textAlign` (`left`, `center` or `right`), and `blockquote`, `bulletList`, `orderedList`, `listItem`, `codeBlock`, `horizontalRule`, `hardBreak`, `table`, `tableRow`, `tableHeader`, `tableCell` |
 | Media | `image`: an uploaded image, with `alt`, `caption`, `size` (`small`, `medium` or `full`) and `align` (`left`, `center` or `right`); `gallery`: uploaded `images` (each with its `alt`), `columns` (2, 3 or 4) and a `caption`; `video`: a YouTube or Vimeo URL, drawn as an embed (YouTube without cookies) |
+| Blocks | `callout`: paragraphs and lists in a box with a `tone` (`info`, `success`, `warning` or `danger`), drawn as the alert of Bootstrap of that name and in Markdown as a GitHub alert (`> [!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!CAUTION]`); `faq`: frequently asked questions, `faqItem` each, with a `faqQuestion` (one line of text) and a `faqAnswer` (paragraphs and lists), drawn as `<details>` that open without JavaScript and in Markdown as a `###` heading per question |
 | Catalog | `product`: the `code` of a product, drawn with the product card of the shop |
 | Marks | `bold`, `italic`, `underline`, `strike`, `code`, `link` (`href`, `rel` of nofollow, sponsored and ugc, and `target`) |
 | Escape | `html`: raw HTML, sanitized every time it is drawn |
@@ -160,41 +161,44 @@ use Odiseo\SyliusBlogPlugin\Content\Document\Node;
 use Odiseo\SyliusBlogPlugin\Content\Nodes\AbstractContentNode;
 use Symfony\Component\Validator\Constraints as Assert;
 
-final class CalloutNode extends AbstractContentNode
+final class PullQuoteNode extends AbstractContentNode
 {
     public function getType(): string
     {
-        return 'callout';
+        return 'pullQuote';
     }
 
     // The attributes the node uses, with their defaults. Any other one is ignored.
     public function getAttributes(): array
     {
-        return ['tone' => 'info'];
+        return ['author' => ''];
     }
 
     // Checked when the content is saved.
     public function getConstraints(): array
     {
-        return ['tone' => new Assert\Choice(choices: ['info', 'warning'])];
+        return ['author' => [new Assert\Type('string'), new Assert\Length(max: 100)]];
     }
 
-    // Defaults to @OdiseoSyliusBlogPlugin/content/node/callout.html.twig.
+    // Defaults to @OdiseoSyliusBlogPlugin/content/node/pull_quote.html.twig.
     public function getTemplate(): string
     {
-        return 'content/callout.html.twig';
+        return 'content/pull_quote.html.twig';
     }
 
     public function toMarkdown(Node $node, array $children): string
     {
-        return '> ' . implode("\n> ", $children);
+        return '> ' . implode("\n>\n> ", $children);
     }
 }
 ```
 
 ```twig
-{# templates/content/callout.html.twig #}
-<div class="alert alert-{{ attributes.tone }}">{{ children }}</div>
+{# templates/content/pull_quote.html.twig #}
+<figure class="fs-4 my-4">
+    <blockquote class="blockquote">{{ children }}</blockquote>
+    {% if attributes.author %}<figcaption class="blockquote-footer">{{ attributes.author }}</figcaption>{% endif %}
+</figure>
 ```
 
 The template receives `node`, `attributes` (with the defaults filled in), `children` (the HTML of the child

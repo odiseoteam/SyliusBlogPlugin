@@ -35,6 +35,28 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
         return count($this->getElement('content')->findAll('css', '.odiseo-blog-gallery img'));
     }
 
+    public function hasCallout(string $tone, string $text): bool
+    {
+        foreach ($this->getElement('content')->findAll('css', sprintf('.odiseo-blog-callout[data-tone=%s]', json_encode($tone))) as $callout) {
+            if ($callout->getText() === $text) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function getAnswer(string $question): ?string
+    {
+        foreach ($this->getElement('content')->findAll('css', '.odiseo-blog-faq details') as $item) {
+            if ($item->find('css', 'summary')?->getText() === $question) {
+                return $item->find('css', '.odiseo-blog-faq__answer')?->getText();
+            }
+        }
+
+        return null;
+    }
+
     /** @return array<string, string> */
     protected function getDefinedElements(): array
     {

@@ -78,7 +78,8 @@ final class ContentPipeline
                 new Nodes\HardBreakNode(), new Nodes\TableNode(), new Nodes\TableRowNode(), new Nodes\TableHeaderNode(),
                 new Nodes\TableCellNode(), new Nodes\VideoNode(), new Nodes\HtmlNode(HtmlSanitizerFactory::create($iframeHosts)),
                 new Nodes\ProductNode($productFinder, new UrlGenerator($routes, new RequestContext(host: 'shop.example.com', scheme: 'https'))),
-                new Nodes\ImageNode($imageUrls), new Nodes\GalleryNode($imageUrls),
+                new Nodes\ImageNode($imageUrls), new Nodes\GalleryNode($imageUrls), new Nodes\CalloutNode(), new Nodes\FaqNode(),
+                new Nodes\FaqItemNode(), new Nodes\FaqQuestionNode(), new Nodes\FaqAnswerNode(),
             ],
             [
                 new Marks\BoldMark(), new Marks\ItalicMark(), new Marks\UnderlineMark(),

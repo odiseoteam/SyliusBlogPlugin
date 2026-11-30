@@ -47,4 +47,16 @@ final class ReadingArticlesContext implements Context
     {
         Assert::same($this->showPage->countGalleryImages(), $count);
     }
+
+    #[Then('I should see the warning :text in it')]
+    public function iShouldSeeTheWarningInIt(string $text): void
+    {
+        Assert::true($this->showPage->hasCallout('warning', $text));
+    }
+
+    #[Then('I should see the question :question answered with :answer in it')]
+    public function iShouldSeeTheQuestionAnsweredWithInIt(string $question, string $answer): void
+    {
+        Assert::same($this->showPage->getAnswer($question), $answer);
+    }
 }

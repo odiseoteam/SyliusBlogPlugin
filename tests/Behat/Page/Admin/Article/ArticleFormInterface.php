@@ -20,6 +20,14 @@ interface ArticleFormInterface
 
     public function useContentEditorTool(string $label, string $localeCode): void;
 
+    public function insertWithSlashMenu(string $block, string $localeCode): void;
+
+    public function insertWithPlusButton(string $block, string $localeCode): void;
+
+    public function moveContentBlockUp(string $localeCode): void;
+
+    public function setCalloutTone(string $tone, string $localeCode): void;
+
     public function addVideoToContent(string $url, string $localeCode): void;
 
     public function addProductToContent(string $name, string $localeCode): void;

@@ -13,4 +13,9 @@ interface ShowPageInterface extends SymfonyPageInterface
     public function hasImage(string $alt): bool;
 
     public function countGalleryImages(): int;
+
+    public function hasCallout(string $tone, string $text): bool;
+
+    /** The answer the page gives to a question, or null if it does not ask it. */
+    public function getAnswer(string $question): ?string;
 }
