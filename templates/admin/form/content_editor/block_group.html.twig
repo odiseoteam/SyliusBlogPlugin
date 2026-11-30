@@ -1,0 +1,8 @@
+{% set group = hookable_metadata.configuration %}
+{% set blocks %}{% hook group.blocks %}{% endset %}
+{% if blocks|trim is not empty %}
+    <div role="group" aria-label="{{ group.label|trans }}" data-odiseo-blog-editor-block-group>
+        <span class="dropdown-header">{{ group.label|trans }}</span>
+        {{ blocks }}
+    </div>
+{% endif %}

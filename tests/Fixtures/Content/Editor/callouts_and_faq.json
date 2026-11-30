@@ -1,0 +1,4 @@
+{
+    "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"callout\",\"attrs\":{\"tone\":\"warning\"},\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Use \"},{\"type\":\"text\",\"marks\":[{\"type\":\"bold\"}],\"text\":\"filtered\"},{\"type\":\"text\",\"text\":\" water.\"}]},{\"type\":\"bulletList\",\"content\":[{\"type\":\"listItem\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Not distilled\"}]}]}]}]},{\"type\":\"faq\",\"content\":[{\"type\":\"faqItem\",\"content\":[{\"type\":\"faqQuestion\",\"content\":[{\"type\":\"text\",\"text\":\"How long does it brew?\"}]},{\"type\":\"faqAnswer\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Four minutes.\"}]}]}]}]}]}",
+    "words": 12
+}

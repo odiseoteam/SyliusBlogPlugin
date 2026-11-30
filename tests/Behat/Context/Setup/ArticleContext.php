@@ -143,6 +143,23 @@ final class ArticleContext implements Context
         ]]]);
     }
 
+    #[Given('the :article article shows the warning :text')]
+    public function theArticleShowsTheWarning(ArticleInterface $article, string $text): void
+    {
+        $this->appendToContent($article, ['type' => 'callout', 'attrs' => ['tone' => 'warning'], 'content' => [
+            ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $text]]],
+        ]]);
+    }
+
+    #[Given('the :article article answers :question with :answer')]
+    public function theArticleAnswersWith(ArticleInterface $article, string $question, string $answer): void
+    {
+        $this->appendToContent($article, ['type' => 'faq', 'content' => [['type' => 'faqItem', 'content' => [
+            ['type' => 'faqQuestion', 'content' => [['type' => 'text', 'text' => $question]]],
+            ['type' => 'faqAnswer', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $answer]]]]],
+        ]]]]);
+    }
+
     /** Uploads a file of the fixtures as the editor does, and returns its path. */
     private function storeMedia(string $file): string
     {

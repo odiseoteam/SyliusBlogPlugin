@@ -80,6 +80,16 @@ describe('the content the editor saves', () => {
 
         await expectFixture('media');
     });
+
+    it('holds callouts and frequently asked questions', async () => {
+        createEditor('<div data-type="callout" data-tone="warning"><p>Use <strong>filtered</strong> water.</p><ul><li><p>Not distilled</p></li></ul></div>');
+        editor.chain().focus('end').setFaq().insertContent('How long does it brew?').run();
+        // Enter goes from the question to its answer.
+        editor.view.someProp('handleKeyDown', (handler) => handler(editor.view, new KeyboardEvent('keydown', { key: 'Enter' })));
+        editor.commands.insertContent('Four minutes.');
+
+        await expectFixture('callouts_and_faq');
+    });
 });
 
 describe('videos and HTML', () => {

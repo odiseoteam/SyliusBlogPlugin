@@ -5,6 +5,10 @@ import EditorController from '../../assets/admin/controllers/editor_controller.j
 
 const STATS = 'Words: %words% · Reading time: %minutes% min';
 
+// jsdom does not lay out the page: ProseMirror asks the rectangles of the text to place the menus.
+Range.prototype.getClientRects ??= () => [];
+Range.prototype.getBoundingClientRect ??= () => new DOMRect();
+
 let application;
 let modal;
 
@@ -31,7 +35,13 @@ function mount(value) {
                 <button type="button" data-action="odiseo-blog-editor#align" data-odiseo-blog-editor-align-param="right">Right</button>
                 <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="image">Image</button>
                 <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="gallery">Gallery</button>
+                <div role="group" aria-label="Blocks" data-odiseo-blog-editor-block-group>
+                    <button type="button" data-odiseo-blog-editor-block data-action="odiseo-blog-editor#run" data-odiseo-blog-editor-command-param="setCallout">Callout</button>
+                    <button type="button" data-odiseo-blog-editor-block data-action="odiseo-blog-editor#run" data-odiseo-blog-editor-command-param="horizontalRule">Divider</button>
+                </div>
             </div>
+            <button type="button" data-odiseo-blog-editor-target="insertButton" data-action="odiseo-blog-editor#openBlockMenu">+</button>
+            <div id="blocks" role="listbox" data-odiseo-blog-editor-target="blockMenu" hidden></div>
             <div data-odiseo-blog-editor-target="surface" hidden></div>
             <textarea data-odiseo-blog-editor-target="input"></textarea>
             <div data-odiseo-blog-editor-target="fallback" hidden></div>
@@ -173,6 +183,48 @@ describe('the editor', () => {
 });
 
 const alignButton = (align) => document.querySelector(`[data-odiseo-blog-editor-align-param="${align}"]`);
+
+describe('inserting blocks', () => {
+    it('runs the commands that extensions add, like the callout', async () => {
+        const controller = await start();
+        click('[data-odiseo-blog-editor-command-param="setCallout"]');
+        controller.editor.commands.insertContent('Careful');
+
+        expect(saved().content).toEqual([{ type: 'callout', attrs: { tone: 'info' }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Careful' }] }] }]);
+    });
+
+    it('offers the blocks of the toolbar from the "+", which inserts the picked one', async () => {
+        const controller = await start('{"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hi"}]}]}');
+        controller.editor.commands.focus('end');
+        controller.openBlockMenu();
+        const press = (key) => controller.editor.view.someProp('handleKeyDown', (handler) => handler(controller.editor.view, new KeyboardEvent('keydown', { key })));
+
+        expect($('blockMenu').hidden).toBe(false);
+        expect(controller.editor.view.dom.getAttribute('aria-expanded')).toBe('true');
+        expect([...$('blockMenu').querySelectorAll('[role="option"]')].map((option) => option.textContent)).toEqual(['Callout', 'Divider']);
+
+        press('ArrowDown');
+        press('Enter');
+
+        expect($('blockMenu').hidden).toBe(true);
+        expect(saved().content.map((node) => node.type)).toEqual(['paragraph', 'horizontalRule']);
+    });
+
+    it('closes the menu of the "+" with Escape or any key it does not take', async () => {
+        const controller = await start();
+        controller.openBlockMenu();
+        const press = (key) => controller.editor.view.someProp('handleKeyDown', (handler) => handler(controller.editor.view, new KeyboardEvent('keydown', { key })));
+
+        expect(press('Escape')).toBe(true);
+        expect($('blockMenu').hidden).toBe(true);
+        expect(press('ArrowDown')).toBeFalsy();
+
+        controller.openBlockMenu();
+        press('a');
+
+        expect($('blockMenu').hidden).toBe(true);
+    });
+});
 
 describe('alignment', () => {
     it('aligns the text and shows the alignment of the cursor', async () => {

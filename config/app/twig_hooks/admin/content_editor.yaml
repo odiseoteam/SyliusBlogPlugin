@@ -1,0 +1,103 @@
+# The blocks of the "Insert" menu of the content editor, which the "/" menu and the "+" button also offer.
+# Each group lists the blocks of its own hook (`blocks`). A block runs a command of the editor (`command`, with
+# `level` for headings) or opens one of its dialogs (`dialog`); `requires` names an option of the field that has
+# to be set, and `keywords` a translation with more words to find it by.
+sylius_twig_hooks:
+    hooks:
+        'odiseo_blog.admin.content_editor.blocks':
+            text:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block_group.html.twig'
+                configuration:
+                    label: 'odiseo_blog.ui.editor.blocks_text'
+                    blocks: 'text'
+                priority: 400
+            media:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block_group.html.twig'
+                configuration:
+                    label: 'odiseo_blog.ui.editor.blocks_media'
+                    blocks: 'media'
+                priority: 300
+            layout:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block_group.html.twig'
+                configuration:
+                    label: 'odiseo_blog.ui.editor.blocks_layout'
+                    blocks: 'layout'
+                priority: 200
+            store:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block_group.html.twig'
+                configuration:
+                    label: 'odiseo_blog.ui.editor.blocks_store'
+                    blocks: 'store'
+                priority: 100
+
+        'odiseo_blog.admin.content_editor.blocks.text':
+            heading_2:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.heading_2', icon: 'h-2', command: 'heading', level: 2, keywords: 'odiseo_blog.ui.editor.heading_keywords' }
+                priority: 700
+            heading_3:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.heading_3', icon: 'h-3', command: 'heading', level: 3, keywords: 'odiseo_blog.ui.editor.heading_keywords' }
+                priority: 600
+            heading_4:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.heading_4', icon: 'h-4', command: 'heading', level: 4, keywords: 'odiseo_blog.ui.editor.heading_keywords' }
+                priority: 500
+            bullet_list:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.bullet_list', icon: 'list', command: 'bulletList' }
+                priority: 400
+            ordered_list:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.ordered_list', icon: 'list-numbers', command: 'orderedList' }
+                priority: 300
+            blockquote:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.blockquote', icon: 'blockquote', command: 'blockquote' }
+                priority: 200
+            code_block:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.code_block', icon: 'source-code', command: 'codeBlock' }
+                priority: 100
+
+        'odiseo_blog.admin.content_editor.blocks.media':
+            image:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.image', icon: 'photo', dialog: 'image', requires: 'media_upload_url' }
+                priority: 300
+            gallery:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.gallery', icon: 'library-photo', dialog: 'gallery', requires: 'media_upload_url' }
+                priority: 200
+            video:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.video', icon: 'movie', dialog: 'video' }
+                priority: 100
+
+        'odiseo_blog.admin.content_editor.blocks.layout':
+            callout:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.callout', icon: 'info-circle', command: 'setCallout', keywords: 'odiseo_blog.ui.editor.callout_keywords' }
+                priority: 500
+            faq:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.faq', icon: 'help-circle', command: 'setFaq', keywords: 'odiseo_blog.ui.editor.faq_keywords' }
+                priority: 400
+            table:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.table', icon: 'table', command: 'insertTable' }
+                priority: 300
+            horizontal_rule:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.horizontal_rule', icon: 'separator-horizontal', command: 'horizontalRule', keywords: 'odiseo_blog.ui.editor.horizontal_rule_keywords' }
+                priority: 200
+            html:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.html', icon: 'html', dialog: 'html' }
+                priority: 100
+
+        'odiseo_blog.admin.content_editor.blocks.store':
+            product:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.product', icon: 'shopping-bag', dialog: 'product', requires: 'product_search_url' }
+                priority: 100

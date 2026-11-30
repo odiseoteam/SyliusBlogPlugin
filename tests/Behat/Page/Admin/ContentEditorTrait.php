@@ -33,7 +33,7 @@ trait ContentEditorTrait
         $editor = $this->contentEditor($localeCode);
         $button = $editor->find('css', sprintf('[data-odiseo-blog-editor-target="toolbar"] [aria-label="%s"]', $label));
         if (null === $button) {
-            $option = $editor->find('xpath', sprintf('.//*[contains(@class, "dropdown-item")][normalize-space(.)="%s"]', $label));
+            $option = $editor->find('xpath', sprintf('.//*[@data-odiseo-blog-editor-target="toolbar"]//*[contains(@class, "dropdown-item")][normalize-space(.)="%s"]', $label));
             Assert::notNull($option, sprintf('The editor has no tool "%s".', $label));
             $option->find('xpath', 'ancestor::div[contains(concat(" ", normalize-space(@class), " "), " dropdown ")][1]//*[@data-bs-toggle="dropdown"]')?->click();
             $this->getDocument()->waitFor(5, static fn (): bool => $option->isVisible());
@@ -41,6 +41,48 @@ trait ContentEditorTrait
         }
 
         $button->click();
+    }
+
+    /** Types "/" and the name of the block where the cursor is, and picks the first block found. */
+    public function insertWithSlashMenu(string $block, string $localeCode): void
+    {
+        $this->writeInContentEditor('/' . $block, $localeCode);
+        Assert::true($this->pantherDriver()->wait(5000, sprintf(
+            'document.querySelector(\'[data-odiseo-blog-editor-target="blockMenu"]:not([hidden]) [role="option"][aria-selected="true"]\')?.textContent.trim() === %s',
+            json_encode($block),
+        )), sprintf('The slash menu did not offer "%s" first.', $block));
+
+        $this->pantherDriver()->getClient()->getKeyboard()->sendKeys(WebDriverKeys::ENTER);
+    }
+
+    /** Clicks the "+" beside the empty paragraph and the block in its menu. */
+    public function insertWithPlusButton(string $block, string $localeCode): void
+    {
+        $this->contentEditorSurface($localeCode)->click();
+        $editor = $this->contentEditor($localeCode);
+        $button = $editor->find('css', '[data-odiseo-blog-editor-target="insertButton"]');
+        Assert::notNull($button);
+        Assert::true($this->getDocument()->waitFor(5, static fn (): bool => $button->isVisible()), 'The plus button did not show.');
+        $button->click();
+
+        $option = $editor->find('xpath', sprintf('.//*[@data-odiseo-blog-editor-target="blockMenu"]//*[@role="option"][normalize-space(.)="%s"]', $block));
+        Assert::notNull($option, sprintf('The plus menu has no block "%s".', $block));
+        Assert::true($this->getDocument()->waitFor(5, static fn (): bool => $option->isVisible()), 'The plus menu did not open.');
+        $option->click();
+    }
+
+    public function moveContentBlockUp(string $localeCode): void
+    {
+        $this->contentEditorSurface($localeCode);
+        $this->pantherDriver()->getClient()->getKeyboard()->sendKeys(WebDriverKeys::ALT . WebDriverKeys::SHIFT . WebDriverKeys::ARROW_UP . WebDriverKeys::NULL);
+    }
+
+    /** Picks the tone in the callout where the cursor is. */
+    public function setCalloutTone(string $tone, string $localeCode): void
+    {
+        $select = $this->contentEditorSurface($localeCode)->find('css', '.odiseo-blog-editor__callout select');
+        Assert::notNull($select, 'The content has no callout.');
+        $select->selectOption($tone);
     }
 
     public function addVideoToContent(string $url, string $localeCode): void

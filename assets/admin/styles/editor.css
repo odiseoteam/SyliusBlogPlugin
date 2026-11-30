@@ -1,4 +1,5 @@
 .odiseo-blog-editor__surface {
+    position: relative;
     height: auto;
     min-height: 16rem;
     padding: 0;
@@ -6,7 +7,8 @@
 
 .odiseo-blog-editor__content {
     min-height: 16rem;
-    padding: 0.75rem 1rem;
+    /* Room on the left for the "+" and the handle to drag the blocks. */
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
     outline: none;
 }
 
@@ -127,4 +129,83 @@
 
 .odiseo-blog-editor__image[data-align="right"] img {
     margin-right: 0;
+}
+
+.odiseo-blog-editor__blocks {
+    max-height: 24rem;
+    overflow-y: auto;
+}
+
+.odiseo-blog-editor__block-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    min-width: 14rem;
+    max-height: 20rem;
+    overflow-y: auto;
+}
+
+.odiseo-blog-editor__bubble {
+    z-index: 10;
+}
+
+.odiseo-blog-editor__drag-handle {
+    z-index: 1;
+    cursor: grab;
+}
+
+/* The alert of Tabler is flex: the text first and the select of the tone on its right. */
+.odiseo-blog-editor__callout {
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.odiseo-blog-editor__callout > div {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.odiseo-blog-editor__callout > select {
+    order: 1;
+    flex: 0 0 auto;
+    width: auto;
+    margin: -0.25rem -0.25rem 0 0;
+}
+
+.odiseo-blog-editor__callout > div > :last-child,
+.odiseo-blog-editor__faq-answer > :last-child {
+    margin-bottom: 0;
+}
+
+.odiseo-blog-editor__faq {
+    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px dashed var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius);
+}
+
+.odiseo-blog-editor__faq > .badge {
+    margin-bottom: 0.5rem;
+}
+
+.odiseo-blog-editor__faq-item + .odiseo-blog-editor__faq-item {
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--tblr-border-color);
+}
+
+.odiseo-blog-editor__faq-question {
+    margin-bottom: 0.25rem;
+    font-weight: var(--tblr-font-weight-bold);
+}
+
+.odiseo-blog-editor__faq-question.is-empty::before,
+.odiseo-blog-editor__faq-answer > p.is-empty:only-child::before {
+    content: var(--odiseo-blog-editor-placeholder);
+    float: left;
+    height: 0;
+    color: var(--tblr-secondary);
+    font-weight: normal;
+    pointer-events: none;
 }

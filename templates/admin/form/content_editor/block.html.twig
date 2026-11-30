@@ -1,0 +1,14 @@
+{% set block = hookable_metadata.configuration %}
+{% set requires = block.requires ?? null %}
+{% if requires is null or hookable_metadata.context[requires] %}
+    {% set dialog = block.dialog ?? null %}
+    <button type="button" class="dropdown-item" aria-pressed="false" data-odiseo-blog-editor-block
+        data-action="odiseo-blog-editor#{{ dialog ? 'open' : 'run' }}"
+        {%- if dialog %} data-odiseo-blog-editor-dialog-param="{{ dialog }}"{% else %} data-odiseo-blog-editor-command-param="{{ block.command }}"{% endif %}
+        {%- if block.level ?? null %} data-odiseo-blog-editor-level-param="{{ block.level }}"{% endif %}
+        {%- if block.keywords ?? null %} data-keywords="{{ block.keywords|trans }}"{% endif %}>
+        {# An icon of the plugin, or of any set with its prefix (`tabler:quote`). #}
+        {{ ux_icon(':' in block.icon ? block.icon : 'odiseo-blog:' ~ block.icon, {class: 'icon dropdown-item-icon'}) }}
+        {{ block.label|trans }}
+    </button>
+{% endif %}

@@ -14,20 +14,41 @@ that the server validates and draws (see [content](content.md)). Install its ass
 | Bold, italic, underline, strikethrough, code | Format the selected text. |
 | Link | Opens a dialog with the address, opening it in a new tab, and `nofollow` or `sponsored`. With no text selected, the address is added as the text of the link. `Ctrl+K` opens it too. |
 | Clear formatting | Removes the formats and turns the blocks back into paragraphs. |
-| Lists, quote, code block, divider | Blocks. |
+| Lists, quote, code block | Turn the blocks of the selection into a list, a quote or code, and back. |
 | Align left, center, right | Aligns the paragraphs and headings of the selection, or the selected image. An image floats to the left or right with the text around it; one of the full width cannot be aligned. There is no justify: it leaves gaps between words on phones. |
 | Table | Inserts a table with a header row, and adds or deletes rows and columns. |
+| Insert | Adds one of the blocks below. |
+| Undo, redo | |
+
+Selecting text also shows bold, italic, link and code over it.
+Below the editor are the words and the reading time, counted as the server counts them.
+
+## Blocks
+
+The "Insert" menu, the "/" typed at the start of a word and the "+" beside an empty paragraph offer the same
+blocks. After "/", what you type filters them (by name or by a few other words, like "title" for the headings);
+the arrows move, Enter adds the block in place of the "/" and Escape closes the menu.
+
+| Block | Adds |
+| --- | --- |
+| Heading 2, 3, 4 | A heading. The title of the article is the level 1. |
+| Lists, quote, code block | The block, or turns the paragraph into it. |
 | Image | Uploads an image, with its alt text, a caption and its size: small, medium or the full width of the text (see [content](content.md#images)). |
 | Gallery | Uploads several images, each with its alt text, with a caption and 2, 3 or 4 columns. |
 | Video | A YouTube or Vimeo address. |
-| HTML block | HTML for what has no tool of its own. The server sanitizes it when drawing it. |
+| Callout | A box that stands out, of paragraphs and lists. Its tone (info, success, warning or danger) is picked in the box. |
+| FAQ | Questions, each with its answer. Enter in a question goes to its answer; Enter in an empty paragraph at the end of an answer adds a question; Enter or Backspace in an empty question takes it out. |
+| Table, divider | |
+| HTML block | HTML for what has no block of its own. The server sanitizes it when drawing it. |
 | Product | Searches the catalog by name or code. The shop shows its card while it is enabled in the channel (see [content](content.md#products)). |
-| Undo, redo | |
 
+A callout and a FAQ are added after the list or quote the cursor is in, not inside it.
 Images, galleries, videos, HTML blocks and products show as cards; a product card shows its name and image, and
-an image or a gallery without alt text is marked. A double click, or the same tool with the card selected, edits
+an image or a gallery without alt text is marked. A double click, or the same block with the card selected, edits
 them. Images pasted or dropped on the text are uploaded and added where they land.
-Below the editor are the words and the reading time, counted as the server counts them.
+
+The handle beside the block under the mouse drags it somewhere else; a click on it selects the block.
+`Alt+Shift+↑` and `Alt+Shift+↓` move the block of the cursor up or down.
 
 Pasted text keeps what the blog can draw and drops the rest: images of other sites, colors, a level 1 heading (it becomes a
 paragraph), links to anything that is not a web page, an email, a phone, a path of the store or an anchor.
@@ -47,8 +68,8 @@ JSON, or an empty one for an empty document; validate it with `Odiseo\SyliusBlog
 ```php
 $builder->add('content', ContentEditorType::class, [
     'placeholder' => 'app.ui.write_the_page', // translation key; null for none
-    'product_search_url' => null, // leaves products out of the toolbar
-    'media_upload_url' => null, // leaves images and galleries out of the toolbar
+    'product_search_url' => null, // leaves products out of the blocks
+    'media_upload_url' => null, // leaves images and galleries out of the blocks
 ]);
 ```
 
@@ -66,19 +87,44 @@ editor. Add it when the editor asks for its extensions, with the `odiseo-blog-ed
 // assets/admin/entrypoint.js
 import { Node } from '@tiptap/core';
 
-const Callout = Node.create({
-    name: 'callout',
+const PullQuote = Node.create({
+    name: 'pullQuote',
     group: 'block',
     content: 'paragraph+',
-    addAttributes: () => ({ tone: { default: 'info' } }),
-    parseHTML: () => [{ tag: 'aside[data-callout]' }],
-    renderHTML: ({ HTMLAttributes }) => ['aside', { 'data-callout': '', ...HTMLAttributes }, 0],
+    addAttributes: () => ({ author: { default: '' } }),
+    parseHTML: () => [{ tag: 'figure[data-pull-quote]' }],
+    renderHTML: ({ HTMLAttributes }) => ['figure', { 'data-pull-quote': '', ...HTMLAttributes }, 0],
+    addCommands() {
+        return {
+            setPullQuote: () => ({ commands }) => commands.insertContent({ type: this.name, content: [{ type: 'paragraph' }] }),
+        };
+    },
 });
 
 document.addEventListener('odiseo-blog-editor:options', (event) => {
-    event.detail.extensions.push(Callout);
+    event.detail.extensions.push(PullQuote);
 });
 ```
+
+To offer it with the other blocks (the "Insert" menu, "/" and "+"), add it to a group of the
+`odiseo_blog.admin.content_editor.blocks` hook, `text`, `media`, `layout` or `store`, with the command that adds
+it; `keywords` is a translation with more words to find it by:
+
+```yaml
+# config/packages/sylius_twig_hooks.yaml
+sylius_twig_hooks:
+    hooks:
+        'odiseo_blog.admin.content_editor.blocks.layout':
+            pull_quote:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'app.ui.pull_quote', icon: 'tabler:quote', command: 'setPullQuote' }
+                priority: 50
+```
+
+A block can open a dialog of the editor instead (`dialog: 'video'`), and `requires: 'media_upload_url'` or
+`requires: 'product_search_url'` leaves it out when the field has no such address. A group of your own is a
+hookable of `odiseo_blog.admin.content_editor.blocks` with the `block_group.html.twig` template, its `label` and
+the name of its hook in `blocks`.
 
 Once the editor starts, `odiseo-blog-editor:ready` gives its Tiptap instance in `event.detail.editor`, to add
 your own buttons. The controller is `odiseo-blog-editor`.

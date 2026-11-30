@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { Editor } from '@tiptap/core';
 import TomSelect from 'tom-select';
+import { BlockMenu, blocksOf } from '../editor/block_menu.js';
 import { ALIGNMENTS, createExtensions, serialize, textOf } from '../editor/extensions.js';
 import { GALLERY_COLUMNS } from '../editor/gallery.js';
 import { IMAGE_PATH, IMAGE_SIZES } from '../editor/image.js';
@@ -45,6 +46,7 @@ export default class extends Controller {
         'href', 'newTab', 'nofollow', 'sponsored', 'videoSrc', 'html', 'product',
         'imageFile', 'imagePreview', 'imageAlt', 'imageCaption', 'imageSize',
         'galleryFiles', 'galleryList', 'galleryColumns', 'galleryCaption', 'notice',
+        'blockMenu', 'insertButton', 'bubbleMenu', 'dragHandle',
     ];
 
     static values = {
@@ -71,11 +73,17 @@ export default class extends Controller {
             ? new MediaLibrary({ uploadUrl: this.mediaUploadUrlValue, token: this.mediaTokenValue, urls: this.mediaUrlsValue })
             : null;
         this.uploads = 0;
+        // The "/" and the "+" offer the blocks of the "Insert" menu of the toolbar.
+        this.blockMenu = this.hasBlockMenuTarget ? new BlockMenu(this.blockMenuTarget, blocksOf(this.toolbarTarget)) : null;
         const extensions = createExtensions({
             placeholder: this.placeholderValue,
             labels: this.labelsValue,
             describeProduct: this.catalog ? (code) => this.catalog.describe(code) : null,
             mediaUrl: (path, kind) => this.media?.url(path, kind) ?? null,
+            blockMenu: this.blockMenu,
+            insertButton: this.hasInsertButtonTarget ? this.insertButtonTarget : null,
+            bubbleMenu: this.hasBubbleMenuTarget ? this.bubbleMenuTarget : null,
+            dragHandle: this.hasDragHandleTarget ? this.dragHandleTarget : null,
         });
         // Applications add their own nodes by listening to this event.
         const { detail } = this.dispatch('options', { detail: { extensions } });
@@ -107,6 +115,11 @@ export default class extends Controller {
 
         this.editor.on('update', () => this.sync());
         this.editor.on('transaction', () => this.refreshToolbar());
+        this.editor.on('blur', () => {
+            if (this.blockMenu?.owner === this.editor.view.dom) {
+                this.blockMenu.close();
+            }
+        });
         this.inputTarget.hidden = true;
         this.helpTargets.forEach((help) => { help.hidden = true; });
         [this.toolbarTarget, this.surfaceTarget, this.statsTarget].forEach((element) => { element.hidden = false; });
@@ -116,17 +129,49 @@ export default class extends Controller {
     }
 
     disconnect() {
+        this.blockMenu?.close();
         this.productSelect?.destroy();
         this.productSelect = null;
         this.editor?.destroy();
         this.editor = null;
     }
 
+    /** Runs a command of the toolbar, or one an extension adds (like `setCallout`). */
     run({ params }) {
-        const command = COMMANDS[params.command];
-        if (this.editor && command) {
-            command.run(this.editor.chain().focus(), params).run();
+        if (!this.editor) {
+            return;
         }
+        const command = COMMANDS[params.command];
+        const chain = this.editor.chain().focus();
+        if (command) {
+            command.run(chain, params).run();
+        } else if (params.command in this.editor.commands) {
+            chain[params.command]().run();
+        }
+    }
+
+    /**
+     * The "+" beside an empty paragraph: the menu of blocks under it. The text keeps the focus and passes it
+     * the keys, as with "/" (Bootstrap would take the arrows inside a `.dropdown-menu`).
+     */
+    openBlockMenu() {
+        if (!this.editor || !this.blockMenu) {
+            return;
+        }
+        const { view } = this.editor;
+        const { from } = view.state.selection;
+        const anchor = () => {
+            const { left, top, bottom } = view.coordsAtPos(from);
+
+            return new DOMRect(left, top, 0, bottom - top);
+        };
+        this.blockMenu.open(anchor, '', {
+            owner: view.dom,
+            onPick: (block) => block.button.click(),
+            onClose: () => { this.plusMenu = false; },
+        });
+        this.plusMenu = this.blockMenu.isOpen;
+        this.editor.commands.focus();
     }
 
     /** Aligns the selected image, or else the blocks of text of the selection. */
@@ -209,7 +254,8 @@ export default class extends Controller {
     }
 
     refreshToolbar() {
-        this.toolbarTarget.querySelectorAll('[data-odiseo-blog-editor-command-param]').forEach((button) => {
+        const buttons = (selector) => [this.toolbarTarget, ...this.bubbleMenuTargets].flatMap((bar) => [...bar.querySelectorAll(selector)]);
+        buttons('[data-odiseo-blog-editor-command-param]').forEach((button) => {
             const params = { command: button.dataset.odiseoBlogEditorCommandParam, level: Number(button.dataset.odiseoBlogEditorLevelParam) };
             const active = this.isActive(params);
             button.classList.toggle('active', active);
@@ -224,7 +270,7 @@ export default class extends Controller {
             button.setAttribute('aria-pressed', String(active));
             button.disabled = disabled;
         });
-        this.toolbarTarget.querySelectorAll('[data-odiseo-blog-editor-dialog-param]').forEach((button) => {
+        buttons('[data-odiseo-blog-editor-dialog-param]').forEach((button) => {
             const active = button.dataset.odiseoBlogEditorDialogParam === 'link' && this.editor.isActive('link');
             button.classList.toggle('active', active);
             button.setAttribute('aria-pressed', String(active));
@@ -262,6 +308,13 @@ export default class extends Controller {
     }
 
     handleKeyDown(event) {
+        // The menu of the "+" takes its keys and closes with any other; the one of "/" gets them from its plugin.
+        if (this.plusMenu) {
+            if (this.blockMenu.handleKey(event)) {
+                return true;
+            }
+            this.blockMenu.close();
+        }
         if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
             this.openDialog('link');
 

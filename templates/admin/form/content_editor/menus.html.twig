@@ -1,0 +1,23 @@
+{% import '@OdiseoSyliusBlogPlugin/admin/form/content_editor/toolbar.html.twig' as toolbar %}
+
+{# The editor moves each one next to the text when it is needed. #}
+<div hidden>
+    <div class="btn-group bg-body shadow-sm rounded odiseo-blog-editor__bubble" role="toolbar" aria-label="{{ 'odiseo_blog.ui.editor.toolbar'|trans }}" data-odiseo-blog-editor-target="bubbleMenu">
+        {{ toolbar.command('odiseo_blog.ui.editor.bold', 'bold', {command: 'bold'}) }}
+        {{ toolbar.command('odiseo_blog.ui.editor.italic', 'italic', {command: 'italic'}) }}
+        {{ toolbar.command('odiseo_blog.ui.editor.link', 'link', {dialog: 'link'}) }}
+        {{ toolbar.command('odiseo_blog.ui.editor.code', 'code', {command: 'code'}) }}
+    </div>
+    <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary" aria-haspopup="listbox"
+        title="{{ 'odiseo_blog.ui.editor.insert'|trans }}" aria-label="{{ 'odiseo_blog.ui.editor.insert'|trans }}"
+        data-odiseo-blog-editor-target="insertButton" data-action="odiseo-blog-editor#openBlockMenu">
+        {{ ux_icon('odiseo-blog:plus', {class: 'icon m-0'}) }}
+    </button>
+    <button type="button" class="btn btn-icon btn-sm btn-ghost-secondary odiseo-blog-editor__drag-handle" draggable="true"
+        title="{{ 'odiseo_blog.ui.editor.drag_handle'|trans }}" aria-label="{{ 'odiseo_blog.ui.editor.drag_handle'|trans }}"
+        data-odiseo-blog-editor-target="dragHandle">
+        {{ ux_icon('odiseo-blog:grip-vertical', {class: 'icon m-0'}) }}
+    </button>
+</div>
+<div class="dropdown-menu show odiseo-blog-editor__block-menu" id="{{ id }}_blocks" role="listbox"
+    aria-label="{{ 'odiseo_blog.ui.editor.insert'|trans }}" data-odiseo-blog-editor-target="blockMenu" hidden></div>

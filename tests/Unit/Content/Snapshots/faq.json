@@ -1,0 +1,98 @@
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "faq",
+      "content": [
+        {
+          "type": "faqItem",
+          "content": [
+            {
+              "type": "faqQuestion",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "How long does it brew?"
+                }
+              ]
+            },
+            {
+              "type": "faqAnswer",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Four "
+                    },
+                    {
+                      "type": "text",
+                      "text": "minutes",
+                      "marks": [
+                        {
+                          "type": "italic"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "faqItem",
+          "content": [
+            {
+              "type": "faqQuestion",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Which grind? *Fine* or <coarse>"
+                }
+              ]
+            },
+            {
+              "type": "faqAnswer",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Medium:"
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "for a drip"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

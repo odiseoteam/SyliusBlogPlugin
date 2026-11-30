@@ -197,6 +197,75 @@ Feature: Managing articles
         Then I should be notified that it has been successfully edited
         And the content of the "Brewing guide" article should show a gallery of 2 images in "English (United States)"
 
+    @ui @javascript
+    Scenario: Inserting a block with the slash menu
+        Given the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I insert "Heading 2" with the slash menu in its content in "English (United States)"
+        And I write "Brewing" in its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Brewing"}]}]}
+            """
+
+    @ui @javascript
+    Scenario: Inserting a block with the plus button
+        Given the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I insert "Divider" with the plus button in its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"horizontalRule"}]}
+            """
+
+    @ui @javascript
+    Scenario: Moving a block with the keyboard
+        Given the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I write "Grind" in its content in "English (United States)"
+        And I start a new paragraph in its content in "English (United States)"
+        And I write "Boil" in its content in "English (United States)"
+        And I move the current block up in its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Boil"}]},{"type":"paragraph","content":[{"type":"text","text":"Grind"}]}]}
+            """
+
+    @ui @javascript
+    Scenario: Adding a callout with the editor
+        Given the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I insert "Callout" with the slash menu in its content in "English (United States)"
+        And I write "Use filtered water." in its content in "English (United States)"
+        And I set the tone of the callout to "Warning" in its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"callout","attrs":{"tone":"warning"},"content":[{"type":"paragraph","content":[{"type":"text","text":"Use filtered water."}]}]}]}
+            """
+
+    @ui @javascript
+    Scenario: Adding frequently asked questions with the editor
+        Given the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I insert "FAQ" with the slash menu in its content in "English (United States)"
+        And I write "How long does it brew?" in its content in "English (United States)"
+        And I start a new paragraph in its content in "English (United States)"
+        And I write "Four minutes." in its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"faq","content":[{"type":"faqItem","content":[{"type":"faqQuestion","content":[{"type":"text","text":"How long does it brew?"}]},{"type":"faqAnswer","content":[{"type":"paragraph","content":[{"type":"text","text":"Four minutes."}]}]}]}]}]}
+            """
+
     @ui
     Scenario: Trying to save content that is not JSON
         Given the blog has an article "Brewing guide"
