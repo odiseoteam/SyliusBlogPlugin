@@ -34,7 +34,16 @@ imports:
 odiseo_blog_admin:
     resource: "@OdiseoSyliusBlogPlugin/config/routes/admin.yaml"
     prefix: '/%sylius_admin.path_name%'
+
+odiseo_blog_shop:
+    resource: "@OdiseoSyliusBlogPlugin/config/routes/shop.yaml"
+    prefix: /{_locale}/blog
+    trailing_slash_on_root: false
+    requirements:
+        _locale: ^[A-Za-z]{2,4}(_([A-Za-z]{4}|[0-9]{3}))?(_([A-Za-z]{2}|[0-9]{3}))?$
 ```
+
+The shop pages hang from `/{_locale}/blog`; change `blog` to move them. See [shop](shop.md).
 
 ## 5. Install the editor
 

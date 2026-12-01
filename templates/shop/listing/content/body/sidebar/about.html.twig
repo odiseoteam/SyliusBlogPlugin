@@ -1,0 +1,10 @@
+{% import '@OdiseoSyliusBlogPlugin/shop/macros.html.twig' as blog %}
+
+{% set configuration = hookable_metadata.context.blog %}
+
+{% if configuration.description is not empty %}
+    <section {{ sylius_test_html_attribute('blog-about') }}>
+        <h2 class="h6 text-uppercase text-body-secondary">{{ blog.blog_title(configuration) }}</h2>
+        <p class="mb-0">{{ configuration.description }}</p>
+    </section>
+{% endif %}

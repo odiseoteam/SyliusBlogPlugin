@@ -1,0 +1,13 @@
+{% from '@SyliusShop/shared/breadcrumbs.html.twig' import breadcrumbs %}
+{% import '@OdiseoSyliusBlogPlugin/shop/macros.html.twig' as blog %}
+
+{% set article = hookable_metadata.context.article %}
+{% set items = [
+    {path: path('sylius_shop_homepage'), label: 'sylius.ui.home'|trans},
+    {path: path('odiseo_blog_shop_article_index'), label: blog.blog_title(hookable_metadata.context.blog)},
+] %}
+{% if article.mainCategory is not null and article.mainCategory.slug is not empty %}
+    {% set items = items|merge([{path: path('odiseo_blog_shop_category_show', {slug: article.mainCategory.slug}), label: article.mainCategory.name}]) %}
+{% endif %}
+
+<nav class="mb-4">{{ breadcrumbs(items|merge([{label: article.title, active: true}])) }}</nav>

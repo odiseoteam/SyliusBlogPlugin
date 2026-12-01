@@ -1,0 +1,12 @@
+{% set context = hookable_metadata.context %}
+
+<header class="mb-4" {{ sylius_test_html_attribute('blog-header') }}>
+    <h1 class="h2 mb-2">{{ context.heading }}</h1>
+    {% if context.page == 'index' and context.blog.description is not empty %}
+        <p class="lead text-body-secondary mb-0">{{ context.blog.description }}</p>
+    {% elseif context.page == 'category' and context.category.description is not empty %}
+        <p class="lead text-body-secondary mb-0">{{ context.category.description }}</p>
+    {% elseif context.page == 'search' and not context.too_short %}
+        <p class="text-body-secondary mb-0">{{ 'odiseo_blog.ui.search_results'|trans({'%count%': context.articles.nbResults}) }}</p>
+    {% endif %}
+</header>

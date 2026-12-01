@@ -1,4 +1,5 @@
 imports:
+    - suites/ui/browsing_the_blog.yaml
     - suites/ui/managing_article_history.yaml
     - suites/ui/managing_articles.yaml
     - suites/ui/managing_authors.yaml
@@ -7,3 +8,4 @@ imports:
     - suites/ui/managing_tags.yaml
     - suites/ui/publishing_articles.yaml
     - suites/ui/reading_articles.yaml
+    - suites/ui/searching_the_blog.yaml

@@ -53,6 +53,24 @@ final class ReadingArticlesContext implements Context
         Assert::same($this->showPage->getTitle(), $title);
     }
 
+    #[Then('I should see it was written by :name')]
+    public function iShouldSeeItWasWrittenBy(string $name): void
+    {
+        Assert::oneOf($name, $this->showPage->getAuthors());
+    }
+
+    #[Then('I should see it is in the :name category')]
+    public function iShouldSeeItIsInTheCategory(string $name): void
+    {
+        Assert::same($this->showPage->getCategory(), $name);
+    }
+
+    #[Then('I should see it is tagged with :name')]
+    public function iShouldSeeItIsTaggedWith(string $name): void
+    {
+        Assert::oneOf($name, $this->showPage->getTags());
+    }
+
     #[Then('I should see the product :product in it')]
     public function iShouldSeeTheProductInIt(ProductInterface $product): void
     {

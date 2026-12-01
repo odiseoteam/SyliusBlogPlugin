@@ -1,0 +1,7 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}{{ article.title }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+    {% hook 'odiseo_blog.shop.article.show' with { article, blog } %}
+{% endblock %}

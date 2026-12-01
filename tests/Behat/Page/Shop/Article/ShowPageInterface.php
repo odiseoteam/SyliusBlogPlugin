@@ -12,6 +12,14 @@ interface ShowPageInterface extends SymfonyPageInterface
 
     public function getTitle(): string;
 
+    /** @return list<string> */
+    public function getAuthors(): array;
+
+    public function getCategory(): ?string;
+
+    /** @return list<string> */
+    public function getTags(): array;
+
     public function hasProduct(string $name): bool;
 
     public function hasImage(string $alt): bool;

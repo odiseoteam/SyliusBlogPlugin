@@ -9,3 +9,4 @@
 - **[Authors](authors.md)**: authors, their avatar and social links.
 - **[Categories](categories.md)**: the category tree in the admin.
 - **[Tags](tags.md)**: managing tags in the admin.
+- **[Shop](shop.md)**: the pages of the blog, its search and how to change them.

@@ -1,0 +1,62 @@
+[Docs index](README.md)
+
+# Shop
+
+The blog has its own pages in the shop, under the prefix its routes are imported with (`/{_locale}/blog`, see
+[installation](installation.md#4-import-the-routes)). The main menu of the store links to them.
+
+| Page | Path | |
+| --- | --- | --- |
+| Index | `/blog` | The latest articles. `?q=` searches them. |
+| Article | `/blog/{slug}` | |
+| Category | `/blog/category/{slug}` | With the articles of its subcategories. |
+| Tag | `/blog/tag/{slug}` | |
+| Author | `/blog/author/{slug}` | Who they are, their links and their articles. Disabled authors have no page. |
+| Month | `/blog/{year}/{month}` | |
+
+Readers see the articles that are published, whose publication date has come, in the channel they browse and
+written in their language (see [publishing](articles.md#publishing)). Listings go from the newest, and their
+pages hold as many articles as the blog of the channel lists ([configuration](configuration.md)). Where the
+blog is disabled, every page is a 404, and so is a category or tag not written in the language.
+
+The pages that list articles have a sidebar with the description of the blog, the search, the categories
+written in the language, the tags some article shows and the months with articles. The article page is one
+column, for reading.
+
+## Changing the pages
+
+The pages are drawn with Twig hooks and Bootstrap, like the pages of Sylius:
+
+- `odiseo_blog.shop.listing` and below are shared by the pages that list articles. To change one page, use
+  `odiseo_blog.shop.<page>.listing…`, where the page is `index`, `search`, `category`, `tag`, `author` or
+  `archive`. The author page already replaces the header of the list that way.
+- `odiseo_blog.shop.article.show` and below draw an article.
+- The link in the menu is the `odiseo_blog` hookable of `sylius_shop.base.header.navbar.menu`. Sylius draws
+  that menu only when the channel has categories to show. To leave the menu alone:
+
+```yaml
+sylius_twig_hooks:
+    hooks:
+        'sylius_shop.base.header.navbar.menu':
+            odiseo_blog:
+                enabled: false
+```
+
+Each route draws its own template; nothing in the request chooses one.
+
+## Search
+
+`?q=` on the index looks for the phrase in the title, the excerpt and the text of the articles, in the language
+of the reader. It needs at least 3 characters, and `%` and `_` are taken literally.
+
+`Odiseo\SyliusBlogPlugin\Shop\LikeArticleSearch` does it with a `LIKE` that works on MySQL, MariaDB and
+PostgreSQL. Measured with 1,000 articles of 800 words each, counting the results and loading the first page:
+
+| Database | A rare word | A word in every article | No match |
+| --- | --- | --- | --- |
+| MySQL 8.4 | 42 ms | 10 ms | 54 ms |
+| PostgreSQL 16 | 75 ms | 35 ms | 68 ms |
+
+That is enough for a blog of a few thousand articles. For more, or for relevance and stemming, implement
+`Odiseo\SyliusBlogPlugin\Shop\ArticleSearchInterface` with your search engine and replace the
+`odiseo_blog.shop.search` service with it.

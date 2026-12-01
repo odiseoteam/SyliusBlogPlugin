@@ -1,0 +1,15 @@
+{% set tags = hookable_metadata.context.sidebar.tags %}
+{% set current = hookable_metadata.context.tag ?? null %}
+
+{% if tags is not empty %}
+    <nav aria-labelledby="odiseo-blog-tags" {{ sylius_test_html_attribute('blog-sidebar', 'tags') }}>
+        <h2 class="h6 text-uppercase text-body-secondary" id="odiseo-blog-tags">{{ 'odiseo_blog.ui.article_tags'|trans }}</h2>
+        <div class="d-flex flex-wrap gap-2">
+            {% for tag in tags %}
+                {% set active = current is not null and current.slug == tag.slug %}
+                <a href="{{ path('odiseo_blog_shop_tag_show', {slug: tag.slug}) }}" class="badge rounded-pill text-decoration-none {{ active ? 'text-bg-dark' : 'text-bg-light border' }}"
+                    {%- if active %} aria-current="page"{% endif %}>{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+{% endif %}

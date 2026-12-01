@@ -10,11 +10,17 @@ default:
                 - sylius.behat.context.transform.product
                 - sylius.behat.context.transform.shared_storage
                 - odiseo_blog.behat.context.transform.article
+                - odiseo_blog.behat.context.transform.article_category
+                - odiseo_blog.behat.context.transform.article_tag
+                - odiseo_blog.behat.context.transform.author
 
                 - sylius.behat.context.setup.calendar
                 - sylius.behat.context.setup.channel
                 - sylius.behat.context.setup.product
                 - odiseo_blog.behat.context.setup.article
+                - odiseo_blog.behat.context.setup.article_category
+                - odiseo_blog.behat.context.setup.article_tag
+                - odiseo_blog.behat.context.setup.author
 
                 - odiseo_blog.behat.context.ui.shop.reading_articles
             filters:

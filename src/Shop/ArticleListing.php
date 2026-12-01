@@ -1,0 +1,107 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Odiseo\SyliusBlogPlugin\Shop;
+
+use Doctrine\ORM\QueryBuilder;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryInterface;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleTagInterface;
+use Odiseo\SyliusBlogPlugin\Entity\AuthorInterface;
+use Odiseo\SyliusBlogPlugin\Repository\ArticleRepositoryInterface;
+use Pagerfanta\Doctrine\ORM\QueryAdapter;
+use Pagerfanta\Pagerfanta;
+use Pagerfanta\PagerfantaInterface;
+
+/** The articles readers see, newest first, narrowed down by the page that lists them. */
+final class ArticleListing
+{
+    /**
+     * @param ArticleRepositoryInterface<ArticleInterface> $articleRepository
+     * @param class-string $categoryClass
+     * @param class-string $articleAuthorClass
+     */
+    public function __construct(
+        private readonly ArticleRepositoryInterface $articleRepository,
+        private readonly ArticleSearchInterface $search,
+        private readonly BlogContext $context,
+        private readonly string $categoryClass,
+        private readonly string $articleAuthorClass,
+    ) {
+    }
+
+    public function all(): QueryBuilder
+    {
+        return $this->articleRepository
+            ->createVisibleQueryBuilder($this->context->getChannel(), $this->context->getLocaleCode(), $this->context->getNow())
+            ->addSelect('image')
+            ->leftJoin('o.image', 'image')
+            ->orderBy('o.publishedAt', 'DESC')
+            ->addOrderBy('o.id', 'DESC')
+        ;
+    }
+
+    /** In the category or any of its subcategories. */
+    public function inCategory(ArticleCategoryInterface $category): QueryBuilder
+    {
+        return $this->all()
+            ->andWhere('EXISTS (SELECT 1 FROM ' . $this->categoryClass . ' listedCategory WHERE listedCategory MEMBER OF o.categories'
+                . ' AND listedCategory.root = :categoryRoot AND listedCategory.left >= :categoryLeft AND listedCategory.right <= :categoryRight)')
+            ->setParameter('categoryRoot', $category->getRoot() ?? $category)
+            ->setParameter('categoryLeft', $category->getLeft())
+            ->setParameter('categoryRight', $category->getRight())
+        ;
+    }
+
+    public function taggedWith(ArticleTagInterface $tag): QueryBuilder
+    {
+        return $this->all()
+            ->andWhere(':tag MEMBER OF o.tags')
+            ->setParameter('tag', $tag)
+        ;
+    }
+
+    public function signedBy(AuthorInterface $author): QueryBuilder
+    {
+        return $this->all()
+            ->andWhere('EXISTS (SELECT 1 FROM ' . $this->articleAuthorClass . ' byline WHERE byline.article = o AND byline.author = :author)')
+            ->setParameter('author', $author)
+        ;
+    }
+
+    public function publishedIn(\DateTimeImmutable $month): QueryBuilder
+    {
+        $start = $month->modify('first day of this month')->setTime(0, 0);
+
+        return $this->all()
+            ->andWhere('o.publishedAt >= :monthStart')
+            ->andWhere('o.publishedAt < :monthEnd')
+            ->setParameter('monthStart', $start)
+            ->setParameter('monthEnd', $start->modify('+1 month'))
+        ;
+    }
+
+    public function matching(string $phrase): QueryBuilder
+    {
+        $queryBuilder = $this->all();
+        $this->search->apply($queryBuilder, $phrase);
+
+        return $queryBuilder;
+    }
+
+    /**
+     * A page of articles, as many as the blog of the channel lists per page.
+     *
+     * @return PagerfantaInterface<ArticleInterface>
+     */
+    public function paginate(QueryBuilder $queryBuilder, int $page): PagerfantaInterface
+    {
+        /** @var Pagerfanta<ArticleInterface> $paginator */
+        $paginator = new Pagerfanta(new QueryAdapter($queryBuilder));
+        $paginator->setMaxPerPage((int) ($this->context->getConfiguration()->getPostsPerPage() ?? 9));
+        $paginator->setCurrentPage(max(1, $page));
+
+        return $paginator;
+    }
+}

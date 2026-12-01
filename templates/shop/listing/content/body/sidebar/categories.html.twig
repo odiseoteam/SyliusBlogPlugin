@@ -1,0 +1,24 @@
+{% set categories = hookable_metadata.context.sidebar.categories %}
+{% set current = hookable_metadata.context.category ?? null %}
+
+{% macro tree(nodes, current) %}
+    <ul class="list-unstyled mb-0">
+        {% for node in nodes %}
+            <li class="py-1">
+                <a href="{{ path('odiseo_blog_shop_category_show', {slug: node.slug}) }}"
+                    class="link-reset{{ current is not null and current.slug == node.slug ? ' fw-semibold' }}"
+                    {%- if current is not null and current.slug == node.slug %} aria-current="page"{% endif %}>{{ node.name }}</a>
+                {% if node.children is not empty %}
+                    <div class="ms-3">{{ _self.tree(node.children, current) }}</div>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+
+{% if categories is not empty %}
+    <nav aria-labelledby="odiseo-blog-categories" {{ sylius_test_html_attribute('blog-sidebar', 'categories') }}>
+        <h2 class="h6 text-uppercase text-body-secondary" id="odiseo-blog-categories">{{ 'odiseo_blog.ui.article_categories'|trans }}</h2>
+        {{ _self.tree(categories, current) }}
+    </nav>
+{% endif %}

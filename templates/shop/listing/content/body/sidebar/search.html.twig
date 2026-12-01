@@ -1,0 +1,12 @@
+{% set phrase = hookable_metadata.context.phrase ?? null %}
+
+<form action="{{ path('odiseo_blog_shop_article_index') }}" method="get" role="search" {{ sylius_test_html_attribute('blog-search') }}>
+    <label for="odiseo-blog-search" class="visually-hidden">{{ 'odiseo_blog.ui.search_the_blog'|trans }}</label>
+    <div class="input-group">
+        <input type="search" id="odiseo-blog-search" name="q" value="{{ phrase }}" class="form-control"
+            placeholder="{{ 'odiseo_blog.ui.search_the_blog'|trans }}" minlength="{{ constant('Odiseo\\SyliusBlogPlugin\\Shop\\ArticleSearchInterface::MIN_LENGTH') }}" required>
+        <button type="submit" class="btn btn-outline-secondary" aria-label="{{ 'sylius.ui.search'|trans }}">
+            {{ ux_icon('tabler:search', {class: 'icon'}) }}
+        </button>
+    </div>
+</form>

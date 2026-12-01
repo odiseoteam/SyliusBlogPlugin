@@ -72,6 +72,16 @@
         </service>
 
         <!-- UI shop contexts -->
+        <service id="odiseo_blog.behat.context.ui.shop.browsing_the_blog" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Shop\BrowsingTheBlogContext">
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.index" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.category" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.tag" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.author" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.archive" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.store" />
+            <tag name="fob.context_service" />
+        </service>
+
         <service id="odiseo_blog.behat.context.ui.shop.reading_articles" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Shop\ReadingArticlesContext">
             <argument type="service" id="odiseo_blog.behat.page.shop.article.show" />
             <argument type="service" id="sylius.behat.channel_context_setter" />

@@ -1,0 +1,46 @@
+services:
+    odiseo_blog.shop.context:
+        class: Odiseo\SyliusBlogPlugin\Shop\BlogContext
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@odiseo_blog.provider.channel_configuration'
+            - '@clock'
+
+    odiseo_blog.shop.search:
+        class: Odiseo\SyliusBlogPlugin\Shop\LikeArticleSearch
+
+    Odiseo\SyliusBlogPlugin\Shop\ArticleSearchInterface:
+        alias: odiseo_blog.shop.search
+
+    odiseo_blog.shop.listing:
+        class: Odiseo\SyliusBlogPlugin\Shop\ArticleListing
+        arguments:
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.shop.search'
+            - '@odiseo_blog.shop.context'
+            - '%odiseo_blog.model.article_category.class%'
+            - '%odiseo_blog.model.article_author.class%'
+
+    odiseo_blog.shop.sidebar:
+        class: Odiseo\SyliusBlogPlugin\Shop\BlogSidebar
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.shop.context'
+            - '%odiseo_blog.model.article_category.class%'
+            - '%odiseo_blog.model.article_tag.class%'
+
+    odiseo_blog.controller.shop.blog:
+        class: Odiseo\SyliusBlogPlugin\Controller\Shop\BlogController
+        public: true
+        arguments:
+            - '@odiseo_blog.shop.context'
+            - '@odiseo_blog.shop.listing'
+            - '@odiseo_blog.shop.sidebar'
+            - '@odiseo_blog.repository.article'
+            - '@doctrine.orm.entity_manager'
+            - '@twig'
+            - '%odiseo_blog.model.article_category.class%'
+            - '%odiseo_blog.model.article_tag.class%'
+            - '%odiseo_blog.model.author.class%'

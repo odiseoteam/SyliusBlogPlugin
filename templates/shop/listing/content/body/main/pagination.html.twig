@@ -1,0 +1,7 @@
+{% from '@SyliusShop/shared/pagination/pagination.html.twig' import simple %}
+
+{% set articles = hookable_metadata.context.articles ?? null %}
+
+{% if articles is not null %}
+    <div class="mt-5">{{ simple(articles) }}</div>
+{% endif %}
