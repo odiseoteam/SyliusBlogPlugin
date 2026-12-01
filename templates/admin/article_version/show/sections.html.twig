@@ -1,0 +1,7 @@
+{% set version = hookable_metadata.context.resource %}
+
+<div class="page-body">
+    <div class="container-xl">
+        {% hook 'sections' with { version } %}
+    </div>
+</div>

@@ -1,0 +1,10 @@
+{% from '@SyliusAdmin/shared/helper/breadcrumbs.html.twig' import breadcrumbs %}
+
+{% set article = hookable_metadata.context.resources.requestConfiguration.vars.article %}
+
+{{ breadcrumbs([
+    { name: 'sylius.ui.dashboard', url: path('sylius_admin_dashboard'), active: false },
+    { name: 'odiseo_blog.ui.articles', url: path('odiseo_blog_admin_article_index'), active: false },
+    { name: article.title|default(article.code), url: path('odiseo_blog_admin_article_update', {id: article.id}), active: false },
+    { name: 'sylius.ui.history', active: true },
+]) }}

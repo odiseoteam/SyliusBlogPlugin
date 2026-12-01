@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusBlogPlugin\Integration\Media;
 
 use Odiseo\SyliusBlogPlugin\Command\PruneMediaCommand;
+use Odiseo\SyliusBlogPlugin\Entity\Article;
 use Odiseo\SyliusBlogPlugin\Entity\ContentMedia;
 use Odiseo\SyliusBlogPlugin\Media\MediaPruner;
 use Symfony\Component\Console\Command\Command;
@@ -37,6 +38,16 @@ final class MediaPrunerTest extends DatabaseTestCase
 
         $this->entityManager->clear();
         self::assertSame(['pr/un/used.jpg', 'pr/un/in-gallery.jpg', 'pr/un/recent.jpg'], $this->paths());
+    }
+
+    public function testItKeepsTheFilesAnEarlierVersionShows(): void
+    {
+        $article = $this->entityManager->getRepository(Article::class)->findOneBy(['code' => 'PRUNE_POST']);
+        self::assertInstanceOf(Article::class, $article);
+        $article->setContent((string) json_encode(['type' => 'doc', 'content' => [['type' => 'paragraph']]]));
+        $this->entityManager->flush();
+
+        self::assertSame(['pr/un/unused.jpg'], $this->pruner()->prune(new \DateTimeImmutable('-7 days'), true));
     }
 
     public function testADryRunRemovesNothing(): void

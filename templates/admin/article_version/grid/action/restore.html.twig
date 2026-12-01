@@ -1,0 +1,6 @@
+{% from '@OdiseoSyliusBlogPlugin/admin/article_version/macro.html.twig' import restore %}
+
+{# The current version has nothing to restore. #}
+{% if not odiseo_blog_version_is_current(data) %}
+    {{ restore(data, true) }}
+{% endif %}

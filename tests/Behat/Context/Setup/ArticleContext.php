@@ -117,6 +117,29 @@ final class ArticleContext implements Context
         $this->save($article);
     }
 
+    #[Given('the blog has an article :title with the slug :slug')]
+    public function theBlogHasAnArticleWithTheSlug(string $title, string $slug): void
+    {
+        $article = $this->article($title);
+        $article->setSlug($slug);
+
+        $this->save($article);
+    }
+
+    #[Given('the :article article has been retitled :title')]
+    public function theArticleHasBeenRetitled(ArticleInterface $article, string $title): void
+    {
+        $article->getTranslation('en_US')->setTitle($title);
+        $this->manager->flush();
+    }
+
+    #[Given('the :article article has been moved to the slug :slug')]
+    public function theArticleHasBeenMovedToTheSlug(ArticleInterface $article, string $slug): void
+    {
+        $article->getTranslation('en_US')->setSlug($slug);
+        $this->manager->flush();
+    }
+
     /** A draft in the channel of the store. */
     #[Given('the :article article shows the product :product')]
     public function theArticleShowsTheProduct(ArticleInterface $article, ProductInterface $product): void

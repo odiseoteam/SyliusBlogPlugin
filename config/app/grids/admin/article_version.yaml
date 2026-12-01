@@ -1,0 +1,56 @@
+sylius_grid:
+    templates:
+        action:
+            odiseo_blog_restore_version: '@OdiseoSyliusBlogPlugin/admin/article_version/grid/action/restore.html.twig'
+    grids:
+        odiseo_blog_admin_article_version:
+            driver:
+                name: doctrine/orm
+                options:
+                    class: "%odiseo_blog.model.article_version.class%"
+                    repository:
+                        method: createListQueryBuilder
+                        arguments: [$articleId]
+            # The history never passes the limit of versions, so it fits in one page.
+            limits: [50]
+            fields:
+                createdAt:
+                    type: twig
+                    label: odiseo_blog.ui.saved_at
+                    path: .
+                    options:
+                        template: '@OdiseoSyliusBlogPlugin/admin/article_version/grid/field/saved_at.html.twig'
+                adminUser:
+                    type: twig
+                    label: odiseo_blog.ui.saved_by
+                    path: .
+                    options:
+                        template: '@OdiseoSyliusBlogPlugin/admin/article_version/grid/field/saved_by.html.twig'
+                changes:
+                    type: twig
+                    label: sylius.ui.changes
+                    path: .
+                    options:
+                        template: '@OdiseoSyliusBlogPlugin/admin/article_version/grid/field/changes.html.twig'
+                        vars:
+                            th_class: 'w-50'
+            actions:
+                item:
+                    show:
+                        type: show
+                        label: odiseo_blog.ui.view_version
+                        options:
+                            link:
+                                route: odiseo_blog_admin_article_version_show
+                                parameters:
+                                    id: resource.id
+                                    articleId: $articleId
+                    restore:
+                        type: odiseo_blog_restore_version
+                        label: sylius.ui.restore
+                        options:
+                            link:
+                                route: odiseo_blog_admin_article_version_restore
+                                parameters:
+                                    id: resource.id
+                                    articleId: $articleId

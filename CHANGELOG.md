@@ -25,6 +25,7 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 - Alignment: the editor aligns paragraphs and headings to the left, center or right, and with the same buttons floats a small or medium image to a side, with the text around it.
 - Inserting blocks: the "Insert" menu of the toolbar, a "/" menu that filters as you type and a "+" beside the empty paragraph offer the same blocks, which come from the `odiseo_blog.admin.content_editor.blocks` Twig hook so that applications add their own. Selecting text shows bold, italic, link and code over it, and blocks move with a handle to drag them or with `Alt+Shift+↑`/`↓`. The editor depends on `@tiptap/suggestion`, `@tiptap/extension-bubble-menu`, `@tiptap/extension-floating-menu` and `@floating-ui/dom`.
 - Callouts and FAQs in the content: a `callout` node of paragraphs and lists with a tone (info, success, warning or danger), drawn as a Bootstrap alert and in Markdown as a GitHub alert, and `faq` nodes of questions and answers, drawn as `<details>` without JavaScript.
+- Article history: each save with a change keeps a version of the texts of every language, the taxonomy and the authors, with the administrator who saved it and what changed. **History** on the article lists the versions, shows each one with its content drawn and restores it, which keeps what the article held as a new version. The newest 50 are kept, as set in `odiseo_sylius_blog.history.max_versions`, and `odiseo:blog:media:prune` keeps the images they show.
 - Installation guide in `doc/`.
 
 ### Changed

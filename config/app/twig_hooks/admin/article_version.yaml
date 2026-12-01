@@ -1,0 +1,68 @@
+sylius_twig_hooks:
+    hooks:
+        # The history of an article: the grid of its versions.
+        'odiseo_blog.admin.article_version.index.content.header':
+            breadcrumbs:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/index/header/breadcrumbs.html.twig'
+                priority: 100
+
+        'odiseo_blog.admin.article_version.index.content.header.title_block':
+            title:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/index/header/title.html.twig'
+                priority: 100
+
+        'odiseo_blog.admin.article_version.index.content.header.title_block.actions':
+            back:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/index/header/back.html.twig'
+                priority: 0
+
+        'odiseo_blog.admin.article_version.index.content.grid':
+            filters:
+                enabled: false
+
+        'odiseo_blog.admin.article_version.index.content.grid.no_results':
+            image:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/index/no_results/icon.html.twig'
+            title:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/index/no_results/title.html.twig'
+            subtitle:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/index/no_results/subtitle.html.twig'
+            action:
+                enabled: false
+
+        # One version.
+        'odiseo_blog.admin.article_version.show.content':
+            sections:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/sections.html.twig'
+                priority: 0
+
+        'odiseo_blog.admin.article_version.show.content.header':
+            breadcrumbs:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/header/breadcrumbs.html.twig'
+                priority: 100
+
+        'odiseo_blog.admin.article_version.show.content.header.title_block':
+            title:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/header/title.html.twig'
+                priority: 100
+            actions:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/header/actions.html.twig'
+                priority: 0
+
+        'odiseo_blog.admin.article_version.show.content.sections':
+            notice:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/sections/notice.html.twig'
+                priority: 100
+            details:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/sections/details.html.twig'
+                priority: 0
+
+        'odiseo_blog.admin.article_version.show.content.sections.details#left':
+            translations:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/sections/translations.html.twig'
+                priority: 0
+
+        'odiseo_blog.admin.article_version.show.content.sections.details#right':
+            article:
+                template: '@OdiseoSyliusBlogPlugin/admin/article_version/show/sections/article.html.twig'
+                priority: 0

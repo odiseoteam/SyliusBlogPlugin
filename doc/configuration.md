@@ -40,3 +40,14 @@ settings of a channel: its own, or an unsaved configuration with the defaults. I
 
 The size, the depth and the iframe hosts of the content of an article, and the reading speed, are set in the
 same file; see [content](content.md#validation).
+
+## History
+
+How many [versions](articles.md#history) are kept of each article:
+
+```yaml
+# config/packages/odiseo_sylius_blog.yaml
+odiseo_sylius_blog:
+    history:
+        max_versions: 50   # saving one more deletes the oldest; at least 1
+```

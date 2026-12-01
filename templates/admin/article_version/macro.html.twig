@@ -1,0 +1,67 @@
+{% macro field_label(field) %}
+    {%- set labels = {
+        title: 'odiseo_blog.form.article.title',
+        slug: 'sylius.ui.slug',
+        excerpt: 'odiseo_blog.form.article.excerpt',
+        content: 'odiseo_blog.form.article.content',
+        metaTitle: 'odiseo_blog.form.meta_title',
+        metaDescription: 'odiseo_blog.form.meta_description',
+        imageAlt: 'odiseo_blog.form.article.image_alt',
+        featured: 'odiseo_blog.form.article.featured',
+        commentsEnabled: 'odiseo_blog.form.article.comments_enabled',
+        mainCategory: 'odiseo_blog.form.article.main_category',
+        categories: 'odiseo_blog.ui.article_categories',
+        tags: 'odiseo_blog.ui.article_tags',
+        authors: 'odiseo_blog.ui.authors',
+    } -%}
+    {{- (labels[field] ?? field)|trans -}}
+{% endmacro %}
+
+{% macro saved_by(version) %}
+    {% import '@SyliusAdmin/shared/helper/avatar.html.twig' as avatar %}
+    {% set admin = version.adminUser %}
+    {% if admin is null %}
+        <span class="text-secondary" data-test-saved-by>{{ 'odiseo_blog.ui.saved_automatically'|trans }}</span>
+    {% else %}
+        {% set name = [admin.firstName, admin.lastName]|filter(part => part is not empty)|join(' ') %}
+        <div class="d-flex align-items-center gap-2" data-test-saved-by>
+            {{ avatar.small(admin.avatar.path|default(null) ? admin.avatar.path|imagine_filter('sylius_admin_avatar') : null) }}
+            <div class="lh-sm">
+                <div>{{ name ?: admin.username }}</div>
+                {% if name %}<div class="text-secondary small">{{ admin.username }}</div>{% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{# `compact` draws the trigger as an icon, for the rows of the history. #}
+{% macro restore(version, compact = false) %}
+    {% set modal_id = 'restore-version-' ~ version.id %}
+    {% component 'sylius_admin:confirmation_modal' with {modal_id: modal_id, type: 'restore-version'} %}
+        {% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+        {% block trigger %}
+            {% if compact %}
+                <div data-bs-toggle="tooltip" data-bs-title="{{ 'sylius.ui.restore'|trans }}">
+                    {{ button.default({icon: 'tabler:history', icon_only: true, text: 'sylius.ui.restore'|trans, attr: 'data-bs-toggle=modal data-bs-target=#' ~ modal_id}) }}
+                </div>
+            {% else %}
+                {{ button.default({icon: 'tabler:history', class: 'btn-primary', text: 'odiseo_blog.ui.restore_this_version'|trans, attr: 'data-bs-toggle=modal data-bs-target=#' ~ modal_id}) }}
+            {% endif %}
+        {% endblock %}
+        {% block header %}
+            <div class="py-3">
+                <h1 class="modal-title">{{ 'odiseo_blog.ui.restore_version_title'|trans }}</h1>
+                <p class="text-secondary mb-0 mt-2">{{ 'odiseo_blog.ui.restore_version_help'|trans }}</p>
+            </div>
+        {% endblock %}
+        {% block footer %}
+            <form action="{{ path('odiseo_blog_admin_article_version_restore', {articleId: version.article.id, id: version.id}) }}" method="post">
+                {% if sylius_csrf_protection_enabled() %}
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('odiseo_blog_restore_version_' ~ version.id) }}">
+                {% endif %}
+                {{ button.default({text: 'sylius.ui.cancel'|trans, attr: 'data-bs-dismiss=modal'}) }}
+                {{ button.default({text: 'sylius.ui.restore'|trans, type: 'submit', class: 'btn-primary', attr: 'data-test-confirm-restore'}) }}
+            </form>
+        {% endblock %}
+    {% endcomponent %}
+{% endmacro %}

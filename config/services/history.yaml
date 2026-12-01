@@ -1,0 +1,43 @@
+services:
+    odiseo_blog.history.snapshotter:
+        class: Odiseo\SyliusBlogPlugin\History\ArticleSnapshotter
+
+    odiseo_blog.history.restorer:
+        class: Odiseo\SyliusBlogPlugin\History\ArticleVersionRestorer
+        arguments:
+            - '@odiseo_blog.factory.article_translation'
+            - '@odiseo_blog.repository.article_category'
+            - '@odiseo_blog.repository.article_tag'
+            - '@odiseo_blog.repository.author'
+
+    odiseo_blog.listener.article_version_recorder:
+        class: Odiseo\SyliusBlogPlugin\History\ArticleVersionRecorder
+        arguments:
+            - '@odiseo_blog.history.snapshotter'
+            - '@odiseo_blog.factory.article_version'
+            - '@odiseo_blog.repository.article_version'
+            - '@security.token_storage'
+            - '%odiseo_blog.history.max_versions%'
+        tags:
+            - { name: doctrine.event_listener, event: onFlush }
+            - { name: doctrine.event_listener, event: postFlush }
+
+    odiseo_blog.controller.admin.restore_article_version:
+        class: Odiseo\SyliusBlogPlugin\Controller\Admin\RestoreArticleVersionAction
+        public: true
+        arguments:
+            - '@odiseo_blog.repository.article_version'
+            - '@odiseo_blog.history.restorer'
+            - '@odiseo_blog.manager.article'
+            - '@validator'
+            - '@router'
+            - '@?security.csrf.token_manager'
+
+    odiseo_blog.media.article_version_usage_provider:
+        class: Odiseo\SyliusBlogPlugin\Media\ArticleVersionMediaUsageProvider
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '@odiseo_blog.content.parser'
+            - '@odiseo_blog.content.extractor.embedded_media'
+            - '%odiseo_blog.model.article_version.class%'
+        tags: ['odiseo_blog.media_usage_provider']

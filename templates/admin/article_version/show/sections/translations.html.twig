@@ -1,0 +1,65 @@
+{% from '@OdiseoSyliusBlogPlugin/admin/article_version/macro.html.twig' import field_label %}
+
+{% set version = hookable_metadata.context.version %}
+{% set changes = odiseo_blog_version_changes(version) %}
+{% set translations = version.snapshot.translations %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title">{{ 'sylius.ui.translations'|trans }}</h3>
+    </div>
+    <div class="card-body">
+        {% if translations is empty %}
+            <p class="text-secondary mb-0">{{ 'odiseo_blog.ui.version_without_translations'|trans }}</p>
+        {% else %}
+            <div class="accordion" id="version-translations">
+                {% for locale, fields in translations %}
+                    {% set changed = changes[locale] ?? [] %}
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button{{ loop.first ? '' : ' collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#version-translation-{{ locale }}" aria-expanded="{{ loop.first ? 'true' : 'false' }}" aria-controls="version-translation-{{ locale }}">
+                                <span class="d-flex gap-2 align-items-center">
+                                    {{ locale|sylius_locale_name }}
+                                    {% if changed is not empty %}
+                                        <span class="badge bg-azure-lt">{{ 'odiseo_blog.ui.changed_fields'|trans({'%count%': changed|length}) }}</span>
+                                    {% endif %}
+                                </span>
+                                <span class="accordion-button-toggle">{{ ux_icon('tabler:chevron-down') }}</span>
+                            </button>
+                        </h2>
+                        <div id="version-translation-{{ locale }}" class="accordion-collapse collapse{{ loop.first ? ' show' : '' }}">
+                            <div class="accordion-body">
+                                <dl class="row mb-0">
+                                    {% for field in ['title', 'slug', 'excerpt', 'metaTitle', 'metaDescription', 'imageAlt'] %}
+                                        <dt class="col-sm-4 fw-normal text-secondary">
+                                            {{ field_label(field) }}
+                                            {% if field in changed %}<span class="badge bg-azure-lt ms-1">{{ 'odiseo_blog.ui.changed'|trans }}</span>{% endif %}
+                                        </dt>
+                                        <dd class="col-sm-8" {% if field == 'title' %}data-test-title="{{ locale }}"{% endif %}>
+                                            {%- if fields[field] is not empty -%}
+                                                {{ field == 'slug' ? '/' ~ fields[field] : fields[field] }}
+                                            {%- else -%}
+                                                <span class="text-secondary">—</span>
+                                            {%- endif -%}
+                                        </dd>
+                                    {% endfor %}
+                                </dl>
+                                <div class="hr-text">
+                                    {{ field_label('content') }}
+                                    {% if 'content' in changed %}<span class="badge bg-azure-lt ms-1">{{ 'odiseo_blog.ui.changed'|trans }}</span>{% endif %}
+                                </div>
+                                {% if fields.content is not empty %}
+                                    <div class="odiseo-blog-version-content">
+                                        {{ odiseo_blog_render_content(fields.content) }}
+                                    </div>
+                                {% else %}
+                                    <p class="text-secondary mb-0">{{ 'odiseo_blog.ui.empty_content'|trans }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>

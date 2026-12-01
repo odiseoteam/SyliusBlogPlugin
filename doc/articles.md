@@ -27,3 +27,26 @@ New articles are drafts.
 
 When the image lacks its alt text in a language the article is written in, the form warns about it. The article
 can still be saved.
+
+## History
+
+Each time an article is saved with a change, from the admin or from code, a version of it is kept. **History**,
+next to **Back** and **Save** on the article, lists them from the newest: when each was saved, by which
+administrator ("Automatically" when it was saved without one, such as from a command), and what changed, grouped
+by language. The latest one is marked as current. Saving without changes keeps no version.
+
+A version keeps the title, slug, excerpt, content, image alt text and meta of every language, whether the article
+is featured and takes comments, and its main category, categories, tags and authors. It doesn't keep the state,
+the publication date, the channels or the image: restoring a version never publishes, hides or breaks an article.
+
+Opening a version shows its texts per language, with its content drawn, and its details; what changed in it is
+marked. **Previous** and **Next** go through the versions without going back to the list.
+
+**Restore** asks first, then saves the article as it was in that version. What the article held until then stays
+in the history as the version before, so a restore can be undone by restoring that one. The article ends up with
+the languages of the version. When the result isn't valid, such as a slug another article took since, nothing is
+saved and the error says why. Categories, tags and authors deleted since are left out, and a message lists them.
+
+Each article keeps its newest 50 versions; saving one more deletes the oldest. The limit is set in
+`odiseo_sylius_blog.history.max_versions`, see [configuration](configuration.md#history). Deleting an article
+deletes its history.

@@ -55,7 +55,8 @@ bin/console odiseo:blog:media:prune --days=30   # keep those uploaded in the las
 Files uploaded in the last `media.prune_after_days` (7 by default) are kept, since they may belong to a content
 that is still being written. Run it from a cron job if you want it to run on its own.
 
-The command looks for the files in the content of the articles. If your own contents show uploaded files, tell
+The command looks for the files in the content of the articles and of their [versions](articles.md#history), so
+restoring one never misses an image. If your own contents show uploaded files, tell
 it with a service that implements `Odiseo\SyliusBlogPlugin\Media\MediaUsageProviderInterface` (with
 autoconfigure, that is enough), or the files would be deleted. A node of your own that shows uploaded files
 implements `MediaNodeInterface`, so they are found in any content.

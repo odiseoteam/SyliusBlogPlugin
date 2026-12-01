@@ -1,0 +1,6 @@
+{% set article = hookable_metadata.context.resource %}
+
+<a class="btn" href="{{ path('odiseo_blog_admin_article_version_index', {articleId: article.id}) }}" {{ sylius_test_html_attribute('history') }}>
+    {{ ux_icon('tabler:history') }}
+    {{ 'sylius.ui.history'|trans }}
+</a>

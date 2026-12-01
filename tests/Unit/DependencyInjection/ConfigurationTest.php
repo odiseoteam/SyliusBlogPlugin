@@ -89,6 +89,19 @@ final class ConfigurationTest extends TestCase
         $this->process([['channel_defaults' => ['posts_per_page' => 0]]]);
     }
 
+    public function testFiftyVersionsAreKeptPerArticleByDefault(): void
+    {
+        self::assertSame(['max_versions' => 50], $this->process([])['history']);
+        self::assertSame(['max_versions' => 5], $this->process([['history' => ['max_versions' => 5]]])['history']);
+    }
+
+    public function testAtLeastOneVersionIsKept(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([['history' => ['max_versions' => 0]]]);
+    }
+
     /**
      * @param array<array<string, mixed>> $configs
      *

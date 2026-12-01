@@ -1,0 +1,12 @@
+{% from '@OdiseoSyliusBlogPlugin/admin/article_version/macro.html.twig' import field_label %}
+
+<div data-test-changes>
+    {% for locale, fields in odiseo_blog_version_changes(data) %}
+        <div>
+            {% if locale is not empty %}<span class="text-secondary">{{ locale|sylius_locale_name }}:</span>{% endif %}
+            {% for field in fields %}{{ field_label(field) }}{{ not loop.last ? ', ' }}{% endfor %}
+        </div>
+    {% else %}
+        <span class="text-secondary">{{ 'odiseo_blog.ui.first_version'|trans }}</span>
+    {% endfor %}
+</div>

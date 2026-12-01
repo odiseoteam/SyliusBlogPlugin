@@ -26,6 +26,12 @@ final class ContentRuntime implements RuntimeExtensionInterface
         return new Markup($this->htmlRenderer->render($this->parser->parse($article->getContent())), 'UTF-8');
     }
 
+    /** The HTML of a content kept somewhere else than its article, such as a version of it. */
+    public function render(?string $content): Markup
+    {
+        return new Markup($this->htmlRenderer->render($this->parser->parse($content)), 'UTF-8');
+    }
+
     /** Minutes to read the article in the current locale. */
     public function readingTime(ArticleInterface $article): int
     {
