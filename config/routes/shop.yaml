@@ -1,0 +1,48 @@
+# Imported under the locale of the shop and a prefix of the application's choice:
+# `prefix: /{_locale}/blog`. Specific paths come before the article's slug.
+odiseo_blog_shop_article_index:
+    path: ''
+    methods: [GET]
+    defaults:
+        _controller: odiseo_blog.controller.shop.blog::indexAction
+
+odiseo_blog_shop_category_show:
+    path: /category/{slug}
+    methods: [GET]
+    requirements:
+        slug: '[^/]+'
+    defaults:
+        _controller: odiseo_blog.controller.shop.blog::categoryAction
+
+odiseo_blog_shop_tag_show:
+    path: /tag/{slug}
+    methods: [GET]
+    requirements:
+        slug: '[^/]+'
+    defaults:
+        _controller: odiseo_blog.controller.shop.blog::tagAction
+
+odiseo_blog_shop_author_show:
+    path: /author/{slug}
+    methods: [GET]
+    requirements:
+        slug: '[^/]+'
+    defaults:
+        _controller: odiseo_blog.controller.shop.blog::authorAction
+
+odiseo_blog_shop_archive:
+    path: /{year}/{month}
+    methods: [GET]
+    requirements:
+        year: '\d{4}'
+        month: '\d{2}'
+    defaults:
+        _controller: odiseo_blog.controller.shop.blog::archiveAction
+
+odiseo_blog_shop_article_show:
+    path: /{slug}
+    methods: [GET]
+    requirements:
+        slug: '[^/]+'
+    defaults:
+        _controller: odiseo_blog.controller.shop.blog::showAction

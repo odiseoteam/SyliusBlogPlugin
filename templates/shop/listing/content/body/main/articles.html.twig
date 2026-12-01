@@ -1,0 +1,22 @@
+{% set context = hookable_metadata.context %}
+
+{% if context.too_short %}
+    <div class="alert alert-info" role="status" {{ sylius_test_html_attribute('blog-message') }}>
+        {{ 'odiseo_blog.ui.search_too_short'|trans({'%count%': constant('Odiseo\\SyliusBlogPlugin\\Shop\\ArticleSearchInterface::MIN_LENGTH')}) }}
+    </div>
+{% elseif context.articles.nbResults == 0 %}
+    <div class="text-center py-5 border rounded-3" {{ sylius_test_html_attribute('blog-message') }}>
+        <p class="fs-5 mb-2">{{ context.page == 'search' ? 'odiseo_blog.ui.search_nothing_found'|trans({'%phrase%': context.phrase}) : 'odiseo_blog.ui.no_articles'|trans }}</p>
+        {% if context.page != 'index' %}
+            <a href="{{ path('odiseo_blog_shop_article_index') }}">{{ 'odiseo_blog.ui.see_all_articles'|trans }}</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for article in context.articles %}
+            <div class="col">
+                {% include '@OdiseoSyliusBlogPlugin/shop/article/card.html.twig' with { article } only %}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}

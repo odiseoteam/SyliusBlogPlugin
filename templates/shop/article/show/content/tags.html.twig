@@ -1,0 +1,13 @@
+{% set article = hookable_metadata.context.article %}
+{% set tags = article.tags|filter(tag => tag.slug is not empty) %}
+
+{% if tags is not empty %}
+    <footer class="mt-5 pt-4 border-top">
+        <h2 class="visually-hidden">{{ 'odiseo_blog.ui.article_tags'|trans }}</h2>
+        <div class="d-flex flex-wrap gap-2">
+            {% for tag in tags %}
+                <a href="{{ path('odiseo_blog_shop_tag_show', {slug: tag.slug}) }}" class="badge rounded-pill text-bg-light border text-decoration-none" {{ sylius_test_html_attribute('article-tag') }}>{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+    </footer>
+{% endif %}

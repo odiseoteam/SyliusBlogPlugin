@@ -73,3 +73,16 @@ Feature: Reading articles
         When it is "2026-06-15 09:00" now
         And I read the "Tea time" article
         Then I should be reading "Tea time"
+
+    @ui
+    Scenario: Seeing who wrote an article and how it is classified
+        Given the blog has an author "Jane Doe"
+        And the "Brewing guide" article is signed by "Jane Doe"
+        And the blog has a category "Coffee"
+        And the main category of the "Brewing guide" article is "Coffee"
+        And the blog has a tag "Hot drinks"
+        And the "Brewing guide" article is tagged with "Hot drinks"
+        When I read the "Brewing guide" article
+        Then I should see it was written by "Jane Doe"
+        And I should see it is in the "Coffee" category
+        And I should see it is tagged with "Hot drinks"

@@ -4,14 +4,30 @@ declare(strict_types=1);
 
 namespace Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Shop\Article;
 
+use Behat\Mink\Element\NodeElement;
 use FriendsOfBehat\PageObjectExtension\Page\SymfonyPage;
 
-/** The minimal article page of the test application. */
+/** The page of an article in the shop. */
 final class ShowPage extends SymfonyPage implements ShowPageInterface
 {
     public function getRouteName(): string
     {
-        return 'odiseo_blog_test_article_show';
+        return 'odiseo_blog_shop_article_show';
+    }
+
+    public function getAuthors(): array
+    {
+        return array_values(array_map(static fn (NodeElement $author): string => $author->getText(), $this->getDocument()->findAll('css', '[data-test-article-author]')));
+    }
+
+    public function getCategory(): ?string
+    {
+        return $this->getDocument()->find('css', '[data-test-article-category]')?->getText();
+    }
+
+    public function getTags(): array
+    {
+        return array_values(array_map(static fn (NodeElement $tag): string => $tag->getText(), $this->getDocument()->findAll('css', '[data-test-article-tag]')));
     }
 
     public function hasProduct(string $name): bool

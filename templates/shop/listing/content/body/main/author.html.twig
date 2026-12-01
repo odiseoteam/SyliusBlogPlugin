@@ -1,0 +1,17 @@
+{% set author = hookable_metadata.context.author %}
+
+<header class="d-flex flex-column flex-sm-row gap-4 align-items-sm-center mb-5" {{ sylius_test_html_attribute('blog-header') }}>
+    <img src="{{ odiseo_blog_image_url(author, 'odiseo_blog_avatar') }}" alt="{{ odiseo_blog_image_alt(author) }}" class="rounded-circle flex-shrink-0" width="112" height="112">
+    <div>
+        <h1 class="h2 mb-1">{{ author.name }}</h1>
+        {% if author.jobTitle is not empty %}<p class="text-body-secondary mb-2">{{ author.jobTitle }}</p>{% endif %}
+        {% if author.bio is not empty %}<p class="mb-2">{{ author.bio|nl2br }}</p>{% endif %}
+        {% if author.socialLinks is not empty %}
+            <ul class="list-inline mb-0">
+                {% for link in author.socialLinks %}
+                    <li class="list-inline-item"><a href="{{ link.url }}" rel="me noopener" target="_blank">{{ ('odiseo_blog.social_network.' ~ link.network)|trans }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+</header>

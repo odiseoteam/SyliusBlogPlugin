@@ -1,0 +1,7 @@
+{% set article = hookable_metadata.context.article %}
+
+{% if article.image is not null and article.image.path is not null %}
+    <figure class="mb-5">
+        <img src="{{ odiseo_blog_image_url(article, 'odiseo_blog_hero') }}" alt="{{ odiseo_blog_image_alt(article) }}" class="img-fluid rounded-3 w-100" width="1600" height="900">
+    </figure>
+{% endif %}

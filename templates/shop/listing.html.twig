@@ -1,0 +1,15 @@
+{#
+ # Every page that lists articles: the index, a search, a category, a tag, an author and a month.
+ # The hooks of `odiseo_blog.shop.listing` are shared; `odiseo_blog.shop.<page>.listing` changes one page.
+ #}
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+{% import '@OdiseoSyliusBlogPlugin/shop/macros.html.twig' as blog %}
+
+{% set prefixes = ['odiseo_blog.shop.' ~ page, 'odiseo_blog.shop'] %}
+{% set heading = blog.heading(_context) %}
+
+{% block title %}{{ heading|trim }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+    {% hook 'listing' with { _prefixes: prefixes, page, articles, blog: _context.blog, sidebar, heading: heading|trim, phrase: phrase|default(null), too_short: too_short|default(false), category: category|default(null), ancestors: ancestors|default([]), tag: tag|default(null), author: author|default(null), month: month|default(null) } %}
+{% endblock %}

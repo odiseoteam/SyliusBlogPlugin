@@ -1,0 +1,85 @@
+sylius_twig_hooks:
+    hooks:
+        # The pages that list articles share these hooks; `odiseo_blog.shop.<page>.listing…` changes one of
+        # them (index, search, category, tag, author or archive).
+        'odiseo_blog.shop.listing':
+            content:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content.html.twig'
+                priority: 0
+
+        'odiseo_blog.shop.listing.content':
+            breadcrumbs:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/breadcrumbs.html.twig'
+                priority: 100
+            body:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body.html.twig'
+                priority: 0
+
+        'odiseo_blog.shop.listing.content.body':
+            main:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main.html.twig'
+                priority: 100
+            sidebar:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/sidebar.html.twig'
+                priority: 0
+
+        'odiseo_blog.shop.listing.content.body.main':
+            header:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/header.html.twig'
+                priority: 300
+            articles:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/articles.html.twig'
+                priority: 200
+            pagination:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/pagination.html.twig'
+                priority: 100
+
+        'odiseo_blog.shop.author.listing.content.body.main':
+            header:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/author.html.twig'
+                priority: 300
+
+        'odiseo_blog.shop.listing.content.body.sidebar':
+            about:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/sidebar/about.html.twig'
+                priority: 500
+            search:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/sidebar/search.html.twig'
+                priority: 400
+            categories:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/sidebar/categories.html.twig'
+                priority: 300
+            tags:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/sidebar/tags.html.twig'
+                priority: 200
+            archive:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/sidebar/archive.html.twig'
+                priority: 100
+
+        'odiseo_blog.shop.article.show':
+            content:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content.html.twig'
+                priority: 0
+
+        'odiseo_blog.shop.article.show.content':
+            breadcrumbs:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/breadcrumbs.html.twig'
+                priority: 500
+            header:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/header.html.twig'
+                priority: 400
+            image:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/image.html.twig'
+                priority: 300
+            body:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/body.html.twig'
+                priority: 200
+            tags:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/tags.html.twig'
+                priority: 100
+
+        # After the taxons of the store. Disable it to leave the menu as it was.
+        'sylius_shop.base.header.navbar.menu':
+            odiseo_blog:
+                template: '@OdiseoSyliusBlogPlugin/shop/menu/blog.html.twig'
+                priority: -100

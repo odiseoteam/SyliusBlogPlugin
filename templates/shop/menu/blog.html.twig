@@ -1,0 +1,6 @@
+{# The blog in the main menu of the store, where it is on. #}
+{% if odiseo_blog_channel_configuration(sylius.channel).enabled %}
+    <a class="nav-link" href="{{ path('odiseo_blog_shop_article_index') }}" {{ sylius_test_html_attribute('blog-menu-item') }}>
+        {{ 'odiseo_blog.ui.blog'|trans }}
+    </a>
+{% endif %}

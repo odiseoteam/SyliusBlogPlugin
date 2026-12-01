@@ -1,0 +1,18 @@
+{% set months = hookable_metadata.context.sidebar.months %}
+{% set current = hookable_metadata.context.month ?? null %}
+
+{% if months is not empty %}
+    <nav aria-labelledby="odiseo-blog-archive" {{ sylius_test_html_attribute('blog-sidebar', 'archive') }}>
+        <h2 class="h6 text-uppercase text-body-secondary" id="odiseo-blog-archive">{{ 'odiseo_blog.ui.archive_by_month'|trans }}</h2>
+        <ul class="list-unstyled mb-0">
+            {% for item in months %}
+                {% set active = current is not null and current|date('Y-m') == item.month|date('Y-m') %}
+                <li class="py-1 d-flex justify-content-between">
+                    <a href="{{ path('odiseo_blog_shop_archive', {year: item.month|date('Y'), month: item.month|date('m')}) }}"
+                        class="link-reset{{ active ? ' fw-semibold' }}"{% if active %} aria-current="page"{% endif %}>{{ item.month|format_date(pattern: 'MMMM y')|capitalize }}</a>
+                    <span class="text-body-secondary" {{ sylius_test_html_attribute('count') }}>{{ item.count }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}

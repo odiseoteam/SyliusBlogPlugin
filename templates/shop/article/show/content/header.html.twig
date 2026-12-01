@@ -1,0 +1,22 @@
+{% import '@OdiseoSyliusBlogPlugin/shop/macros.html.twig' as blog %}
+
+{% set article = hookable_metadata.context.article %}
+
+<header class="mb-4">
+    {% if article.mainCategory is not null and article.mainCategory.slug is not empty %}
+        <a href="{{ path('odiseo_blog_shop_category_show', {slug: article.mainCategory.slug}) }}" class="small text-uppercase fw-semibold text-decoration-none" {{ sylius_test_html_attribute('article-category') }}>{{ article.mainCategory.name }}</a>
+    {% endif %}
+    <h1 class="display-6 fw-semibold mt-2 mb-3" {{ sylius_test_html_attribute('article-title') }}>{{ article.title }}</h1>
+    {% if article.excerpt is not empty %}
+        <p class="lead text-body-secondary">{{ article.excerpt }}</p>
+    {% endif %}
+    <p class="d-flex flex-wrap align-items-center gap-2 text-body-secondary mb-0">
+        {% if article.authors is not empty %}<span>{{ blog.authors(article, true) }}</span><span aria-hidden="true">·</span>{% endif %}
+        {{ blog.date(article.publishedAt) }}
+        {% set minutes = odiseo_blog_reading_time(article) %}
+        {% if minutes > 0 %}
+            <span aria-hidden="true">·</span>
+            <span>{{ 'odiseo_blog.ui.minutes_to_read'|trans({'%count%': minutes}) }}</span>
+        {% endif %}
+    </p>
+</header>

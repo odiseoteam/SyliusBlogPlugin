@@ -10,6 +10,7 @@ use Doctrine\Persistence\ObjectManager;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleImage;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleTagInterface;
 use Odiseo\SyliusBlogPlugin\Entity\AuthorInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ContentMedia;
 use Odiseo\SyliusBlogPlugin\Repository\AuthorRepositoryInterface;
@@ -90,6 +91,34 @@ final class ArticleContext implements Context
     {
         $article->addCategory($category);
         $this->manager->flush();
+    }
+
+    #[Given('the main category of the :article article is :category')]
+    public function theMainCategoryOfTheArticleIs(ArticleInterface $article, ArticleCategoryInterface $category): void
+    {
+        $article->addCategory($category);
+        $article->setMainCategory($category);
+        $this->manager->flush();
+    }
+
+    #[Given('the :article article is signed by :author')]
+    public function theArticleIsSignedBy(ArticleInterface $article, AuthorInterface $author): void
+    {
+        $article->setAuthors([...$article->getAuthors(), $author]);
+        $this->manager->flush();
+    }
+
+    #[Given('the :article article is tagged with :tag')]
+    public function theArticleIsTaggedWith(ArticleInterface $article, ArticleTagInterface $tag): void
+    {
+        $article->addTag($tag);
+        $this->manager->flush();
+    }
+
+    #[Given('the :article article says :text')]
+    public function theArticleSays(ArticleInterface $article, string $text): void
+    {
+        $this->appendToContent($article, ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $text]]]);
     }
 
     #[Given('the :article article has the :file image')]

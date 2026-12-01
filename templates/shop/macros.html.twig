@@ -1,0 +1,33 @@
+{% macro blog_title(blog) %}{{ blog.title|default('odiseo_blog.ui.blog'|trans) }}{% endmacro %}
+
+{# The title of a page that lists articles. #}
+{% macro heading(context) %}
+    {%- set page = context.page -%}
+    {%- if page == 'search' -%}
+        {{ 'odiseo_blog.ui.search_results_for'|trans({'%phrase%': context.phrase}) }}
+    {%- elseif page == 'category' -%}
+        {{ context.category.name }}
+    {%- elseif page == 'tag' -%}
+        {{ context.tag.name }}
+    {%- elseif page == 'author' -%}
+        {{ context.author.name }}
+    {%- elseif page == 'archive' -%}
+        {{ context.month|format_date(pattern: 'MMMM y')|capitalize }}
+    {%- else -%}
+        {{ _self.blog_title(context.blog) }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro date(date) %}
+    <time datetime="{{ date|date('c') }}">{{ date|format_date('long') }}</time>
+{% endmacro %}
+
+{% macro authors(article, with_avatars = false) %}
+    {%- for author in article.authors -%}
+        {%- if not loop.first %}{{ loop.last ? ' ' ~ 'odiseo_blog.ui.and'|trans ~ ' ' : ', ' }}{% endif -%}
+        <a href="{{ path('odiseo_blog_shop_author_show', {slug: author.slug}) }}" class="link-reset fw-medium text-nowrap" {{ sylius_test_html_attribute('article-author') }}>
+            {%- if with_avatars %}<img src="{{ odiseo_blog_image_url(author, 'odiseo_blog_avatar') }}" alt="" class="rounded-circle me-1" width="28" height="28" loading="lazy">{% endif -%}
+            {{ author.name }}
+        </a>
+    {%- endfor -%}
+{% endmacro %}
