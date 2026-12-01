@@ -20,7 +20,7 @@ final class OdiseoSyliusBlogExtension extends AbstractResourceExtension implemen
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{channel_defaults: array{enabled: bool, posts_per_page: int}, content: array{max_size: int, max_depth: int, iframe_hosts: list<string>, words_per_minute: int, media: array{prune_after_days: int}}, social_networks: list<string>} $config */
+        /** @var array{channel_defaults: array{enabled: bool, posts_per_page: int}, content: array{max_size: int, max_depth: int, iframe_hosts: list<string>, words_per_minute: int, media: array{prune_after_days: int}}, history: array{max_versions: int}, social_networks: list<string>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('odiseo_blog.channel_defaults.enabled', $config['channel_defaults']['enabled']);
@@ -31,6 +31,7 @@ final class OdiseoSyliusBlogExtension extends AbstractResourceExtension implemen
         $container->setParameter('odiseo_blog.content.iframe_hosts', $config['content']['iframe_hosts']);
         $container->setParameter('odiseo_blog.content.words_per_minute', $config['content']['words_per_minute']);
         $container->setParameter('odiseo_blog.content.media.prune_after_days', $config['content']['media']['prune_after_days']);
+        $container->setParameter('odiseo_blog.history.max_versions', $config['history']['max_versions']);
 
         $container->registerForAutoconfiguration(ContentNodeInterface::class)->addTag('odiseo_blog.content_node');
         $container->registerForAutoconfiguration(ContentMarkInterface::class)->addTag('odiseo_blog.content_mark');

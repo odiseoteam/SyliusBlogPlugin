@@ -31,3 +31,16 @@ services:
             - '@odiseo_blog.content.parser'
             - '@odiseo_blog.content.renderer.html'
         tags: ['twig.runtime']
+
+    odiseo_blog.twig.extension.history:
+        class: Odiseo\SyliusBlogPlugin\Twig\HistoryExtension
+        tags: ['twig.extension']
+
+    odiseo_blog.twig.runtime.history:
+        class: Odiseo\SyliusBlogPlugin\Twig\HistoryRuntime
+        arguments:
+            - '@odiseo_blog.repository.article_version'
+            - '@odiseo_blog.repository.article_category'
+            - '@odiseo_blog.repository.article_tag'
+            - '@odiseo_blog.repository.author'
+        tags: ['twig.runtime']

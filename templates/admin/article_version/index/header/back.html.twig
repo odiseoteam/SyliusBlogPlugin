@@ -1,0 +1,9 @@
+{% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+
+{% set article = hookable_metadata.context.resources.requestConfiguration.vars.article %}
+
+{{ button.default({
+    text: 'odiseo_blog.ui.back_to_article'|trans,
+    icon: 'tabler:arrow-back-up',
+    url: path('odiseo_blog_admin_article_update', {id: article.id}),
+}) }}

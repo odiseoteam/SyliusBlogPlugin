@@ -1,0 +1,7 @@
+{% import '@SyliusAdmin/shared/helper/header.html.twig' as header %}
+
+{% set article = hookable_metadata.context.resources.requestConfiguration.vars.article %}
+
+<div class="col-12 col-md">
+    {{ header.h1('sylius.ui.history'|trans, 'tabler:history', article.title|default(article.code)) }}
+</div>

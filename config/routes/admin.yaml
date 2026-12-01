@@ -31,6 +31,45 @@ odiseo_blog_admin_article_remove_image:
     defaults:
         _controller: odiseo_blog.controller.admin.remove_article_image
 
+# Nested in its article, like the variants of a product.
+odiseo_blog_admin_article_version_index:
+    path: /blog/articles/{articleId}/versions
+    methods: [GET]
+    defaults:
+        _controller: odiseo_blog.controller.article_version::indexAction
+        _sylius:
+            section: admin
+            permission: true
+            grid: odiseo_blog_admin_article_version
+            template: '@SyliusAdmin/shared/crud/index.html.twig'
+            vars:
+                hook_prefix: odiseo_blog.admin.article_version
+                article: "expr:notFoundOnNull(service('odiseo_blog.repository.article').find($articleId))"
+                route:
+                    parameters:
+                        articleId: $articleId
+
+odiseo_blog_admin_article_version_show:
+    path: /blog/articles/{articleId}/versions/{id}
+    methods: [GET]
+    defaults:
+        _controller: odiseo_blog.controller.article_version::showAction
+        _sylius:
+            section: admin
+            permission: true
+            template: '@SyliusAdmin/shared/crud/show.html.twig'
+            repository:
+                method: findOneByArticle
+                arguments: [$id, $articleId]
+            vars:
+                hook_prefix: odiseo_blog.admin.article_version
+
+odiseo_blog_admin_article_version_restore:
+    path: /blog/articles/{articleId}/versions/{id}/restore
+    methods: [POST]
+    defaults:
+        _controller: odiseo_blog.controller.admin.restore_article_version
+
 odiseo_blog_admin_author:
     resource: |
         alias: odiseo_blog.author

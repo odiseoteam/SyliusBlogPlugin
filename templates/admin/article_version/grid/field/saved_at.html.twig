@@ -1,0 +1,10 @@
+{% set version = data %}
+
+<div class="d-flex align-items-center gap-2">
+    <a href="{{ path('odiseo_blog_admin_article_version_show', {articleId: version.article.id, id: version.id}) }}" class="text-reset" title="{{ version.createdAt|format_datetime('full', 'medium') }}">
+        {{ version.createdAt|format_datetime('medium', 'short') }}
+    </a>
+    {% if odiseo_blog_version_is_current(version) %}
+        <span class="badge bg-green-lt" data-test-current-version>{{ 'odiseo_blog.ui.current_version'|trans }}</span>
+    {% endif %}
+</div>

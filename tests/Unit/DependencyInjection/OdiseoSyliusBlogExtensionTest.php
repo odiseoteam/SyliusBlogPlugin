@@ -24,6 +24,11 @@ final class OdiseoSyliusBlogExtensionTest extends TestCase
         self::assertSame(250, $container->getParameter('odiseo_blog.content.words_per_minute'));
     }
 
+    public function testTheLimitOfVersionsIsAParameter(): void
+    {
+        self::assertSame(12, $this->load([['history' => ['max_versions' => 12]]])->getParameter('odiseo_blog.history.max_versions'));
+    }
+
     public function testNodesAndMarksOfAnApplicationAreTaggedByImplementingTheirInterface(): void
     {
         $autoconfigured = $this->load([])->getAutoconfiguredInstanceof();

@@ -13,6 +13,11 @@ odiseo_blog:
         create: 'El tag se ha creado con éxito.'
         delete: 'El tag se ha eliminado con éxito.'
         update: 'El tag se ha actualizado con éxito.'
+    article_version:
+        already_current: 'Esta versión ya es la actual.'
+        restore: 'La versión se restauró.'
+        restore_error: 'La versión no se pudo restaurar: %reason%'
+        restore_missing: 'Algunas partes se borraron después, así que quedaron afuera: %codes%.'
     author:
         bulk_delete: 'Los autores se han eliminado con éxito.'
         create: 'El autor se ha creado con éxito.'

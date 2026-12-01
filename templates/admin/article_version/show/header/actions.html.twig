@@ -1,0 +1,36 @@
+{% from '@OdiseoSyliusBlogPlugin/admin/article_version/macro.html.twig' import restore %}
+{% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+
+{% set version = hookable_metadata.context.resource %}
+{% set article_id = version.article.id %}
+{% set previous = odiseo_blog_version_previous(version) %}
+{% set next = odiseo_blog_version_next(version) %}
+
+<div class="col-12 col-md-auto ms-auto d-print-none">
+    <div class="btn-list">
+        <div class="btn-group" role="group" aria-label="{{ 'sylius.ui.history'|trans }}">
+            {{ button.default({
+                text: 'sylius.ui.previous'|trans,
+                icon: 'tabler:chevron-left',
+                url: previous ? path('odiseo_blog_admin_article_version_show', {articleId: article_id, id: previous.id}) : '#',
+                class: previous ? null : 'disabled',
+                disabled: previous is null,
+            }) }}
+            {{ button.default({
+                text: 'sylius.ui.next'|trans,
+                icon: 'tabler:chevron-right',
+                url: next ? path('odiseo_blog_admin_article_version_show', {articleId: article_id, id: next.id}) : '#',
+                class: next ? null : 'disabled',
+                disabled: next is null,
+            }) }}
+        </div>
+        {{ button.default({
+            text: 'odiseo_blog.ui.back_to_history'|trans,
+            icon: 'tabler:arrow-back-up',
+            url: path('odiseo_blog_admin_article_version_index', {articleId: article_id}),
+        }) }}
+        {% if not odiseo_blog_version_is_current(version) %}
+            {{ restore(version) }}
+        {% endif %}
+    </div>
+</div>

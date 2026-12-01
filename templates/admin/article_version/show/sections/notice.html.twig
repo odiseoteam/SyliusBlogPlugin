@@ -1,0 +1,13 @@
+{% set version = hookable_metadata.context.version %}
+
+{% if odiseo_blog_version_is_current(version) %}
+    <div class="alert alert-success" role="status">
+        <div class="alert-icon">{{ ux_icon('tabler:circle-check') }}</div>
+        <div>{{ 'odiseo_blog.ui.current_version_notice'|trans }}</div>
+    </div>
+{% else %}
+    <div class="alert alert-info" role="status">
+        <div class="alert-icon">{{ ux_icon('tabler:info-circle') }}</div>
+        <div>{{ 'odiseo_blog.ui.earlier_version_notice'|trans }}</div>
+    </div>
+{% endif %}

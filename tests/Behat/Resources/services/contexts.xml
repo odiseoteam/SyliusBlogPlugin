@@ -86,6 +86,16 @@
             <tag name="fob.context_service" />
         </service>
 
+        <service id="odiseo_blog.behat.context.ui.admin.managing_article_history" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Admin\ManagingArticleHistoryContext">
+            <argument type="service" id="odiseo_blog.behat.page.admin.article_version.index" />
+            <argument type="service" id="odiseo_blog.behat.page.admin.article_version.show" />
+            <argument type="service" id="sylius.behat.notification_checker.admin" />
+            <argument type="service" id="sylius.behat.shared_storage" />
+            <argument type="service" id="doctrine.orm.entity_manager" />
+            <argument>%odiseo_blog.model.article_version.class%</argument>
+            <tag name="fob.context_service" />
+        </service>
+
         <service id="odiseo_blog.behat.context.ui.admin.managing_authors" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Admin\ManagingAuthorsContext">
             <argument type="service" id="sylius.behat.current_page_resolver" />
             <argument type="service" id="odiseo_blog.behat.page.admin.author.index" />

@@ -113,6 +113,11 @@ sylius_twig_hooks:
                     rendered_field: title
                 priority: 100
 
+        'odiseo_blog.admin.article.update.content.header.title_block.actions':
+            history:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/update/history.html.twig'
+                priority: 150
+
         'odiseo_blog.admin.article.update.content.form':
             # Same name as the Sylius common form hookable, so it replaces it.
             sections:

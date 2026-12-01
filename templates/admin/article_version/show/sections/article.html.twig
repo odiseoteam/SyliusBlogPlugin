@@ -1,0 +1,60 @@
+{% from '@OdiseoSyliusBlogPlugin/admin/article_version/macro.html.twig' import field_label, saved_by %}
+
+{% set version = hookable_metadata.context.version %}
+{% set snapshot = version.snapshot %}
+{% set taxonomy = odiseo_blog_version_taxonomy(version) %}
+{% set changed = odiseo_blog_version_changes(version)[''] ?? [] %}
+
+{% macro changed_badge(field, changed) %}
+    {% if field in changed %}<span class="badge bg-azure-lt ms-1">{{ 'odiseo_blog.ui.changed'|trans }}</span>{% endif %}
+{% endmacro %}
+
+{% macro names(items) %}
+    {% for item in items %}
+        {% if item.name is null %}
+            <span class="badge bg-secondary-lt text-decoration-line-through" title="{{ 'odiseo_blog.ui.deleted_since'|trans }}">{{ item.code }}</span>
+        {% else %}
+            <span class="badge bg-secondary-lt">{{ item.name }}</span>
+        {% endif %}
+    {% else %}
+        <span class="text-secondary">—</span>
+    {% endfor %}
+{% endmacro %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title">{{ 'odiseo_blog.ui.saved_by'|trans }}</h3>
+    </div>
+    <div class="card-body">
+        {{ saved_by(version) }}
+        <div class="text-secondary small mt-2">{{ version.createdAt|format_datetime('full', 'short') }}</div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title">{{ 'sylius.ui.details'|trans }}</h3>
+    </div>
+    <div class="card-body">
+        <dl class="mb-0">
+            {% for field in ['featured', 'commentsEnabled'] %}
+                <dt class="fw-normal text-secondary">{{ field_label(field) }}{{ _self.changed_badge(field, changed) }}</dt>
+                <dd>
+                    {% if snapshot[field] %}
+                        <span class="badge bg-green-lt">{{ 'sylius.ui.yes_label'|trans }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary-lt">{{ 'sylius.ui.no_label'|trans }}</span>
+                    {% endif %}
+                </dd>
+            {% endfor %}
+            <dt class="fw-normal text-secondary">{{ field_label('authors') }}{{ _self.changed_badge('authors', changed) }}</dt>
+            <dd class="d-flex flex-wrap gap-1">{{ _self.names(taxonomy.authors) }}</dd>
+            <dt class="fw-normal text-secondary">{{ field_label('mainCategory') }}{{ _self.changed_badge('mainCategory', changed) }}</dt>
+            <dd class="d-flex flex-wrap gap-1">{{ _self.names(taxonomy.mainCategory is null ? [] : [taxonomy.mainCategory]) }}</dd>
+            <dt class="fw-normal text-secondary">{{ field_label('categories') }}{{ _self.changed_badge('categories', changed) }}</dt>
+            <dd class="d-flex flex-wrap gap-1">{{ _self.names(taxonomy.categories) }}</dd>
+            <dt class="fw-normal text-secondary">{{ field_label('tags') }}{{ _self.changed_badge('tags', changed) }}</dt>
+            <dd class="d-flex flex-wrap gap-1 mb-0">{{ _self.names(taxonomy.tags) }}</dd>
+        </dl>
+    </div>
+</div>

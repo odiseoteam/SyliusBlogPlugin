@@ -13,6 +13,7 @@ final class ContentExtension extends AbstractExtension
     {
         return [
             new TwigFunction('odiseo_blog_content', [ContentRuntime::class, 'content']),
+            new TwigFunction('odiseo_blog_render_content', [ContentRuntime::class, 'render']),
             new TwigFunction('odiseo_blog_reading_time', [ContentRuntime::class, 'readingTime']),
         ];
     }

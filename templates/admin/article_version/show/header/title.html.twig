@@ -1,0 +1,12 @@
+{% import '@SyliusAdmin/shared/helper/header.html.twig' as header %}
+
+{% set version = hookable_metadata.context.resource %}
+
+<div class="col-12 col-md">
+    <div class="d-md-flex gap-2 align-items-center">
+        {{ header.h1('odiseo_blog.ui.version_of'|trans({'%date%': version.createdAt|format_datetime('medium', 'short')}), 'tabler:history', version.article.title|default(version.article.code)) }}
+        {% if odiseo_blog_version_is_current(version) %}
+            <span class="badge bg-green-lt" data-test-current-version>{{ 'odiseo_blog.ui.current_version'|trans }}</span>
+        {% endif %}
+    </div>
+</div>
