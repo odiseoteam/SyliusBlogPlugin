@@ -1,8 +1,20 @@
 odiseo_blog:
     article:
+        archive: 'The article has been archived. Readers no longer see it.'
+        bulk_archive: '{1}1 article has been archived.|]1,Inf[%count% articles have been archived.'
         bulk_delete: 'The articles have been successfully deleted.'
+        bulk_publish: '{1}1 article has been published.|]1,Inf[%count% articles have been published.'
+        bulk_skipped: 'Some articles were left as they were. %articles%'
         create: 'The article has been successfully created.'
         delete: 'The article has been successfully deleted.'
+        duplicate: 'The article has been duplicated as a draft. You are editing the copy.'
+        publish: 'The article has been published.'
+        restore: 'The article has been restored as a draft.'
+        saved_not_published: 'The changes have been saved, but the article could not be published: %reason%'
+        schedule: 'The article has been published and is scheduled for %date%.'
+        transition_error: 'The article could not be changed: %reason%'
+        transition_not_allowed: 'The article can''t do that from its current state.'
+        unpublish: 'The article has been unpublished. It is a draft again.'
         update: 'The article has been successfully updated.'
     article_category:
         create: 'The category has been successfully created.'

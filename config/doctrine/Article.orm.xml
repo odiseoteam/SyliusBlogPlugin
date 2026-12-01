@@ -13,6 +13,7 @@
         <field name="code" type="string" unique="true"/>
         <field name="state" type="string"/>
         <field name="publishedAt" column="published_at" type="datetime" nullable="true"/>
+        <field name="archivedAt" column="archived_at" type="datetime" nullable="true"/>
         <field name="featured" type="boolean"/>
         <field name="commentsEnabled" column="comments_enabled" type="boolean"/>
         <field name="createdAt" column="created_at" type="datetime">

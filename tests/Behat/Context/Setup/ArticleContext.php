@@ -19,6 +19,7 @@ use Sylius\Component\Core\Model\ProductInterface;
 use Sylius\Component\Core\Uploader\ImageUploaderInterface;
 use Sylius\Component\Product\Generator\SlugGeneratorInterface;
 use Sylius\Resource\Factory\FactoryInterface;
+use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Webmozart\Assert\Assert;
 
@@ -37,6 +38,7 @@ final class ArticleContext implements Context
         private readonly AuthorRepositoryInterface $authorRepository,
         private readonly ImageUploaderInterface $imageUploader,
         private readonly array|\ArrayAccess $minkParameters,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -49,30 +51,64 @@ final class ArticleContext implements Context
     #[Given('the blog has a published article :title')]
     public function theBlogHasAPublishedArticle(string $title): void
     {
-        $article = $this->article($title);
-        $article->setState(ArticleInterface::STATE_PUBLISHED);
-        $article->setPublishedAt(new \DateTime());
+        $this->save($this->publish($this->article($title), $this->clock->now()));
+    }
+
+    #[Given('the blog has a published article :title in the :channel channel')]
+    public function theBlogHasAPublishedArticleInTheChannel(string $title, ChannelInterface $channel): void
+    {
+        $article = $this->inNoChannel($this->article($title));
+        $article->addChannel($channel);
+
+        $this->save($this->publish($article, $this->clock->now()));
+    }
+
+    #[Given('the blog has an article :title scheduled for :date')]
+    public function theBlogHasAnArticleScheduledFor(string $title, string $date): void
+    {
+        $this->save($this->publish($this->article($title), new \DateTimeImmutable($date)));
+    }
+
+    #[Given('the blog has an archived article :title')]
+    public function theBlogHasAnArchivedArticle(string $title): void
+    {
+        $article = $this->publish($this->article($title), $this->clock->now());
+        $article->setState(ArticleInterface::STATE_ARCHIVED);
+        $article->setArchivedAt(\DateTime::createFromImmutable($this->clock->now()));
 
         $this->save($article);
+    }
+
+    #[Given('the blog has an article :title in no channel')]
+    public function theBlogHasAnArticleInNoChannel(string $title): void
+    {
+        $this->save($this->inNoChannel($this->article($title)));
+    }
+
+    #[Given('the :article article is in the :category category')]
+    public function theArticleIsInTheCategory(ArticleInterface $article, ArticleCategoryInterface $category): void
+    {
+        $article->addCategory($category);
+        $this->manager->flush();
+    }
+
+    #[Given('the :article article has the :file image')]
+    public function theArticleHasTheImage(ArticleInterface $article, string $file): void
+    {
+        $article->setImage($this->image($file));
+        $this->manager->flush();
     }
 
     #[Given('the blog has an article :title published on :date')]
     public function theBlogHasAnArticlePublishedOn(string $title, string $date): void
     {
-        $article = $this->article($title);
-        $article->setState(ArticleInterface::STATE_PUBLISHED);
-        $article->setPublishedAt(new \DateTime($date . ' 10:00'));
-
-        $this->save($article);
+        $this->save($this->publish($this->article($title), new \DateTimeImmutable($date . ' 10:00')));
     }
 
     #[Given('the blog has an article :title in the :channel channel')]
     public function theBlogHasAnArticleInTheChannel(string $title, ChannelInterface $channel): void
     {
-        $article = $this->article($title);
-        foreach ($article->getChannels() as $current) {
-            $article->removeChannel($current);
-        }
+        $article = $this->inNoChannel($this->article($title));
         $article->addChannel($channel);
 
         $this->save($article);
@@ -106,13 +142,7 @@ final class ArticleContext implements Context
     public function theBlogHasAnArticleWithTheImage(string $title, string $file): void
     {
         $article = $this->article($title);
-
-        $filesPath = $this->minkParameters['files_path'];
-        Assert::string($filesPath);
-        $image = new ArticleImage();
-        $image->setFile(new UploadedFile($filesPath . $file, $file, null, null, true));
-        $this->imageUploader->upload($image);
-        $article->setImage($image);
+        $article->setImage($this->image($file));
 
         $this->save($article);
     }
@@ -205,6 +235,34 @@ final class ArticleContext implements Context
         $content[] = $node;
         $translation->setContent(json_encode(['type' => 'doc', 'content' => $content], \JSON_THROW_ON_ERROR));
         $this->manager->flush();
+    }
+
+    private function publish(ArticleInterface $article, \DateTimeInterface $publishedAt): ArticleInterface
+    {
+        $article->setState(ArticleInterface::STATE_PUBLISHED);
+        $article->setPublishedAt(\DateTime::createFromInterface($publishedAt));
+
+        return $article;
+    }
+
+    private function inNoChannel(ArticleInterface $article): ArticleInterface
+    {
+        foreach ($article->getChannels()->toArray() as $channel) {
+            $article->removeChannel($channel);
+        }
+
+        return $article;
+    }
+
+    private function image(string $file): ArticleImage
+    {
+        $filesPath = $this->minkParameters['files_path'];
+        Assert::string($filesPath);
+        $image = new ArticleImage();
+        $image->setFile(new UploadedFile($filesPath . $file, $file, null, null, true));
+        $this->imageUploader->upload($image);
+
+        return $image;
     }
 
     private function article(string $title): ArticleInterface

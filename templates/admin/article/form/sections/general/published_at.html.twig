@@ -1,0 +1,5 @@
+{% set form = hookable_metadata.context.form %}
+
+<div class="col-12 mb-3">
+    {{ form_row(form.publishedAt, sylius_test_form_attribute('published-at')) }}
+</div>

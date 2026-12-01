@@ -1,0 +1,63 @@
+{# Unpublish, archive and duplicate: each acts on the article as saved, so they ask first. #}
+{% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+
+{% set article = hookable_metadata.context.resource %}
+{% set can_unpublish = sylius_sm_can(article, 'odiseo_blog_article', 'unpublish') %}
+{% set can_archive = sylius_sm_can(article, 'odiseo_blog_article', 'archive') %}
+
+<div class="dropdown">
+    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" {{ sylius_test_html_attribute('article-actions') }}>
+        {{ 'sylius.ui.actions'|trans }}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end">
+        {% if can_unpublish %}
+            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#article-unpublish">
+                {{ ux_icon('tabler:eye-off', {class: 'icon dropdown-item-icon'}) }}
+                {{ 'odiseo_blog.ui.unpublish'|trans }}
+            </button>
+        {% endif %}
+        {% if can_archive %}
+            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#article-archive">
+                {{ ux_icon('tabler:archive', {class: 'icon dropdown-item-icon'}) }}
+                {{ 'odiseo_blog.ui.archive'|trans }}
+            </button>
+        {% endif %}
+        <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#article-duplicate">
+            {{ ux_icon('tabler:copy', {class: 'icon dropdown-item-icon'}) }}
+            {{ 'odiseo_blog.ui.duplicate'|trans }}
+        </button>
+    </div>
+</div>
+
+{% if can_unpublish %}
+    {{ _self.confirm('unpublish', article, path('odiseo_blog_admin_article_transition', {id: article.id, transition: 'unpublish'}), 'PUT', csrf_token(article.id)) }}
+{% endif %}
+{% if can_archive %}
+    {{ _self.confirm('archive', article, path('odiseo_blog_admin_article_transition', {id: article.id, transition: 'archive'}), 'PUT', csrf_token(article.id)) }}
+{% endif %}
+{{ _self.confirm('duplicate', article, path('odiseo_blog_admin_article_duplicate', {id: article.id}), 'POST', csrf_token('odiseo_blog_duplicate_article_' ~ article.id)) }}
+
+{% macro confirm(action, article, url, method, token) %}
+    {% component 'sylius_admin:confirmation_modal' with {modal_id: 'article-' ~ action, type: 'article-' ~ action} %}
+        {% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+        {% block header %}
+            <div class="py-3">
+                <h1 class="modal-title">{{ ('odiseo_blog.ui.confirm_' ~ action ~ '_title')|trans }}</h1>
+                <p class="text-secondary mb-0 mt-2">{{ ('odiseo_blog.ui.confirm_' ~ action ~ '_help')|trans }}</p>
+            </div>
+        {% endblock %}
+        {% block footer %}
+            <form action="{{ url }}" method="post">
+                {% if method != 'POST' %}<input type="hidden" name="_method" value="{{ method }}">{% endif %}
+                {% if sylius_csrf_protection_enabled() %}<input type="hidden" name="_csrf_token" value="{{ token }}">{% endif %}
+                {{ button.default({text: 'sylius.ui.cancel'|trans, attr: 'data-bs-dismiss=modal'}) }}
+                {{ button.default({
+                    text: ('odiseo_blog.ui.' ~ action)|trans,
+                    type: 'submit',
+                    class: action == 'duplicate' ? 'btn-primary' : 'btn-danger',
+                    attr: action == 'duplicate' ? 'data-test-duplicate' : 'data-test-transition=' ~ action,
+                }) }}
+            </form>
+        {% endblock %}
+    {% endcomponent %}
+{% endmacro %}

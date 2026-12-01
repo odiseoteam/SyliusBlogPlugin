@@ -8,20 +8,49 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
+use Sylius\Behat\Service\Setter\ChannelContextSetterInterface;
+use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
 use Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Shop\Article\ShowPageInterface;
 use Webmozart\Assert\Assert;
 
 final class ReadingArticlesContext implements Context
 {
-    public function __construct(private readonly ShowPageInterface $showPage)
-    {
+    public function __construct(
+        private readonly ShowPageInterface $showPage,
+        private readonly ChannelContextSetterInterface $channelContextSetter,
+    ) {
     }
 
     #[When('I read the :article article')]
     public function iReadTheArticle(ArticleInterface $article): void
     {
         $this->showPage->open(['_locale' => 'en_US', 'slug' => $article->getTranslation('en_US')->getSlug()]);
+    }
+
+    #[When('I try to read the :article article')]
+    public function iTryToReadTheArticle(ArticleInterface $article): void
+    {
+        $this->showPage->tryToOpen(['_locale' => 'en_US', 'slug' => $article->getTranslation('en_US')->getSlug()]);
+    }
+
+    #[When('I try to read the :article article in the :channel channel')]
+    public function iTryToReadTheArticleInTheChannel(ArticleInterface $article, ChannelInterface $channel): void
+    {
+        $this->channelContextSetter->setChannel($channel);
+        $this->iTryToReadTheArticle($article);
+    }
+
+    #[Then('I should not find it')]
+    public function iShouldNotFindIt(): void
+    {
+        Assert::false($this->showPage->isFound());
+    }
+
+    #[Then('I should be reading :title')]
+    public function iShouldBeReading(string $title): void
+    {
+        Assert::same($this->showPage->getTitle(), $title);
     }
 
     #[Then('I should see the product :product in it')]

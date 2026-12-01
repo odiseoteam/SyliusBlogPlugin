@@ -34,6 +34,11 @@ trait ArticleFormTrait
         $this->getElement('content', ['%locale%' => $localeCode])->setValue($content);
     }
 
+    public function setPublicationDate(string $dateTime): void
+    {
+        $this->getElement('published_at')->setValue((new \DateTimeImmutable($dateTime))->format('Y-m-d\TH:i'));
+    }
+
     public function markAsFeatured(): void
     {
         $this->getElement('featured')->check();
@@ -141,6 +146,7 @@ trait ArticleFormTrait
             'image_alt' => '[data-test-image-alt="%locale%"]',
             'image_file' => '[data-test-image-file]',
             'missing_alt' => '[data-test-missing-image-alt]',
+            'published_at' => '[data-test-published-at]',
             'remove_image' => '[data-test-remove-image]',
             'main_category' => '[data-test-main-category]',
             'tags' => '[data-test-tags]',

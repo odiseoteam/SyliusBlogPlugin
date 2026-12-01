@@ -1,5 +1,7 @@
 odiseo_blog:
     article:
+        channels:
+            required_to_publish: 'The article needs at least one channel to be published.'
         main_category:
             not_in_categories: 'The main category must be one of the article categories.'
     article_category:

@@ -6,6 +6,8 @@ Odiseo\SyliusBlogPlugin\Entity\Article:
             groups: ['odiseo_blog']
         - Odiseo\SyliusBlogPlugin\Validator\Constraints\MainCategoryInCategories:
             groups: ['odiseo_blog']
+        - Odiseo\SyliusBlogPlugin\Validator\Constraints\PublishedArticleInChannel:
+            groups: ['odiseo_blog']
     properties:
         code:
             - NotBlank:

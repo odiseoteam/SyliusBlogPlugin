@@ -1,0 +1,21 @@
+{# A draft is saved and published with one button, so no change is lost; an archived article is restored as a draft. #}
+{% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+
+{% set article = hookable_metadata.context.resource %}
+
+{% if sylius_sm_can(article, 'odiseo_blog_article', 'publish') %}
+    {{ button.default({
+        text: 'odiseo_blog.ui.save_and_publish'|trans,
+        icon: 'tabler:send',
+        type: 'submit',
+        class: 'btn-success',
+        form: hookable_metadata.context.form.vars.id,
+        attr: 'name=_transition value=publish data-test-transition=publish',
+    }) }}
+{% elseif sylius_sm_can(article, 'odiseo_blog_article', 'restore') %}
+    <form action="{{ path('odiseo_blog_admin_article_transition', {id: article.id, transition: 'restore'}) }}" method="post">
+        <input type="hidden" name="_method" value="PUT">
+        {% if sylius_csrf_protection_enabled() %}<input type="hidden" name="_csrf_token" value="{{ csrf_token(article.id) }}">{% endif %}
+        {{ button.default({text: 'odiseo_blog.ui.restore'|trans, icon: 'tabler:archive-off', type: 'submit', class: 'btn-success', attr: 'data-test-transition=restore'}) }}
+    </form>
+{% endif %}

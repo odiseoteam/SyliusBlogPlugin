@@ -39,6 +39,10 @@ interface ArticleInterface extends
 
     public function setPublishedAt(?\DateTimeInterface $publishedAt): void;
 
+    public function getArchivedAt(): ?\DateTimeInterface;
+
+    public function setArchivedAt(?\DateTimeInterface $archivedAt): void;
+
     public function isFeatured(): bool;
 
     public function setFeatured(bool $featured): void;

@@ -28,6 +28,8 @@ class Article implements ArticleInterface
 
     protected ?\DateTimeInterface $publishedAt = null;
 
+    protected ?\DateTimeInterface $archivedAt = null;
+
     protected bool $featured = false;
 
     protected bool $commentsEnabled = true;
@@ -91,6 +93,16 @@ class Article implements ArticleInterface
     public function setPublishedAt(?\DateTimeInterface $publishedAt): void
     {
         $this->publishedAt = $publishedAt;
+    }
+
+    public function getArchivedAt(): ?\DateTimeInterface
+    {
+        return $this->archivedAt;
+    }
+
+    public function setArchivedAt(?\DateTimeInterface $archivedAt): void
+    {
+        $this->archivedAt = $archivedAt;
     }
 
     public function isFeatured(): bool

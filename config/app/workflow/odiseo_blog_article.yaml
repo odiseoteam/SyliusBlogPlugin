@@ -1,0 +1,29 @@
+framework:
+    workflows:
+        !php/const Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitions::GRAPH:
+            type: state_machine
+            marking_store:
+                type: method
+                property: state
+            supports:
+                - Odiseo\SyliusBlogPlugin\Entity\ArticleInterface
+            initial_marking: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT
+            places:
+                - !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT
+                - !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_PUBLISHED
+                - !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_ARCHIVED
+            transitions:
+                !php/const Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitions::TRANSITION_PUBLISH:
+                    from: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT
+                    to: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_PUBLISHED
+                !php/const Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitions::TRANSITION_UNPUBLISH:
+                    from: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_PUBLISHED
+                    to: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT
+                !php/const Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitions::TRANSITION_ARCHIVE:
+                    from:
+                        - !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT
+                        - !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_PUBLISHED
+                    to: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_ARCHIVED
+                !php/const Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitions::TRANSITION_RESTORE:
+                    from: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_ARCHIVED
+                    to: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT

@@ -1,4 +1,9 @@
 sylius_grid:
+    templates:
+        filter:
+            odiseo_blog_article_state: '@SyliusAdmin/shared/grid/filter/select.html.twig'
+        bulk_action:
+            odiseo_blog_bulk_transition: '@OdiseoSyliusBlogPlugin/admin/article/grid/bulk_action/transition.html.twig'
     grids:
         odiseo_blog_admin_article:
             driver:
@@ -36,7 +41,8 @@ sylius_grid:
                 state:
                     type: twig
                     label: sylius.ui.state
-                    sortable: ~
+                    path: .
+                    sortable: state
                     options:
                         template: "@OdiseoSyliusBlogPlugin/admin/article/grid/field/state.html.twig"
                 publishedAt:
@@ -65,11 +71,12 @@ sylius_grid:
                     form_options:
                         type: !php/const Sylius\Component\Grid\Filter\StringFilter::TYPE_CONTAINS
                 state:
-                    type: select
+                    type: odiseo_blog_article_state
                     label: sylius.ui.state
                     form_options:
                         choices:
                             odiseo_blog.article.state.draft: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_DRAFT
+                            odiseo_blog.article.state.scheduled: !php/const Odiseo\SyliusBlogPlugin\Grid\ArticleStateFilter::SCHEDULED
                             odiseo_blog.article.state.published: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_PUBLISHED
                             odiseo_blog.article.state.archived: !php/const Odiseo\SyliusBlogPlugin\Entity\ArticleInterface::STATE_ARCHIVED
                 channel:
@@ -110,10 +117,50 @@ sylius_grid:
                     create:
                         type: create
                 item:
+                    publish:
+                        type: apply_transition
+                        label: odiseo_blog.ui.publish
+                        icon: tabler:send
+                        options:
+                            link:
+                                route: odiseo_blog_admin_article_transition
+                                parameters:
+                                    id: resource.id
+                                    transition: publish
+                            class: btn-icon
+                            show_disabled: false
+                            transition: publish
+                            graph: odiseo_blog_article
+                    restore:
+                        type: apply_transition
+                        label: odiseo_blog.ui.restore
+                        icon: tabler:archive-off
+                        options:
+                            link:
+                                route: odiseo_blog_admin_article_transition
+                                parameters:
+                                    id: resource.id
+                                    transition: restore
+                            class: btn-icon
+                            show_disabled: false
+                            transition: restore
+                            graph: odiseo_blog_article
                     update:
                         type: update
                     delete:
                         type: delete
                 bulk:
+                    publish:
+                        type: odiseo_blog_bulk_transition
+                        label: odiseo_blog.ui.publish
+                        icon: tabler:send
+                        options:
+                            transition: publish
+                    archive:
+                        type: odiseo_blog_bulk_transition
+                        label: odiseo_blog.ui.archive
+                        icon: tabler:archive
+                        options:
+                            transition: archive
                     delete:
                         type: delete

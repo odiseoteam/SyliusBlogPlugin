@@ -31,6 +31,31 @@ odiseo_blog_admin_article_remove_image:
     defaults:
         _controller: odiseo_blog.controller.admin.remove_article_image
 
+odiseo_blog_admin_article_transition:
+    path: /blog/articles/{id}/{transition}
+    methods: [PUT]
+    requirements:
+        id: '\d+'
+        transition: publish|unpublish|archive|restore
+    defaults:
+        _controller: odiseo_blog.controller.admin.apply_article_transition
+
+odiseo_blog_admin_article_bulk_transition:
+    path: /blog/articles/bulk/{transition}
+    methods: [PUT]
+    requirements:
+        transition: publish|archive
+    defaults:
+        _controller: odiseo_blog.controller.admin.bulk_apply_article_transition
+
+odiseo_blog_admin_article_duplicate:
+    path: /blog/articles/{id}/duplicate
+    methods: [POST]
+    requirements:
+        id: '\d+'
+    defaults:
+        _controller: odiseo_blog.controller.admin.duplicate_article
+
 # Nested in its article, like the variants of a product.
 odiseo_blog_admin_article_version_index:
     path: /blog/articles/{articleId}/versions

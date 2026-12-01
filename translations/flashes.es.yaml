@@ -1,8 +1,20 @@
 odiseo_blog:
     article:
+        archive: 'El artículo se archivó. Los lectores ya no lo ven.'
+        bulk_archive: '{1}1 artículo se archivó.|]1,Inf[%count% artículos se archivaron.'
         bulk_delete: 'Los artículos se han eliminado con éxito.'
+        bulk_publish: '{1}1 artículo se publicó.|]1,Inf[%count% artículos se publicaron.'
+        bulk_skipped: 'Algunos artículos quedaron como estaban. %articles%'
         create: 'El artículo se ha creado con éxito.'
         delete: 'El artículo se ha eliminado con éxito.'
+        duplicate: 'El artículo se duplicó como borrador. Estás editando la copia.'
+        publish: 'El artículo se publicó.'
+        restore: 'El artículo se restauró como borrador.'
+        saved_not_published: 'Los cambios se guardaron, pero el artículo no se pudo publicar: %reason%'
+        schedule: 'El artículo se publicó y está programado para el %date%.'
+        transition_error: 'El artículo no se pudo cambiar: %reason%'
+        transition_not_allowed: 'El artículo no puede hacer eso desde su estado actual.'
+        unpublish: 'El artículo se despublicó. Vuelve a ser un borrador.'
         update: 'El artículo se ha actualizado con éxito.'
     article_category:
         create: 'La categoría se ha creado con éxito.'

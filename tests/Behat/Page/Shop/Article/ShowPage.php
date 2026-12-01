@@ -57,12 +57,23 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
         return null;
     }
 
+    public function isFound(): bool
+    {
+        return 404 !== $this->getDriver()->getStatusCode();
+    }
+
+    public function getTitle(): string
+    {
+        return $this->getElement('title')->getText();
+    }
+
     /** @return array<string, string> */
     protected function getDefinedElements(): array
     {
         /** @var array<string, string> $elements */
         $elements = array_merge(parent::getDefinedElements(), [
             'content' => '[data-test-article-content]',
+            'title' => '[data-test-article-title]',
         ]);
 
         return $elements;

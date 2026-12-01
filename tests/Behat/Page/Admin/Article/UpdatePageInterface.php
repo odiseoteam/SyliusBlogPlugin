@@ -11,4 +11,11 @@ interface UpdatePageInterface extends BaseUpdatePageInterface, ArticleFormInterf
     public function isCodeDisabled(): bool;
 
     public function removeImage(): void;
+
+    /** Presses the button of a transition, or confirms it when it asks first. */
+    public function applyTransition(string $transition): void;
+
+    public function hasMessage(string $text): bool;
+
+    public function duplicate(): void;
 }
