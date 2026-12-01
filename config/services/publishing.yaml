@@ -1,0 +1,92 @@
+services:
+    odiseo_blog.publishing.visibility_checker:
+        class: Odiseo\SyliusBlogPlugin\Publishing\ArticleVisibilityChecker
+        arguments:
+            - '@clock'
+
+    Odiseo\SyliusBlogPlugin\Publishing\ArticleVisibilityCheckerInterface:
+        alias: odiseo_blog.publishing.visibility_checker
+
+    odiseo_blog.publishing.transition_applier:
+        class: Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitionApplier
+        arguments:
+            - '@state_machine.odiseo_blog_article'
+            - '@validator'
+
+    odiseo_blog.listener.article_transition:
+        class: Odiseo\SyliusBlogPlugin\Publishing\ArticleTransitionListener
+        arguments:
+            - '@clock'
+        tags:
+            - { name: kernel.event_listener, event: workflow.odiseo_blog_article.transition.publish, method: onPublish }
+            - { name: kernel.event_listener, event: workflow.odiseo_blog_article.transition.archive, method: onArchive }
+            - { name: kernel.event_listener, event: workflow.odiseo_blog_article.transition.restore, method: onRestore }
+
+    odiseo_blog.publishing.duplicator:
+        class: Odiseo\SyliusBlogPlugin\Publishing\ArticleDuplicator
+        arguments:
+            - '@odiseo_blog.factory.article'
+            - '@odiseo_blog.factory.article_translation'
+            - '@odiseo_blog.factory.article_image'
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.repository.article_translation'
+            - '@sylius.storage'
+            - '@sylius.uploader.image'
+
+    odiseo_blog.controller.admin.apply_article_transition:
+        class: Odiseo\SyliusBlogPlugin\Controller\Admin\ApplyArticleTransitionAction
+        public: true
+        arguments:
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.publishing.transition_applier'
+            - '@odiseo_blog.publishing.visibility_checker'
+            - '@odiseo_blog.manager.article'
+            - '@router'
+            - '@?security.csrf.token_manager'
+
+    odiseo_blog.controller.admin.bulk_apply_article_transition:
+        class: Odiseo\SyliusBlogPlugin\Controller\Admin\BulkApplyArticleTransitionAction
+        public: true
+        arguments:
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.publishing.transition_applier'
+            - '@odiseo_blog.manager.article'
+            - '@router'
+            - '@translator'
+            - '@?security.csrf.token_manager'
+
+    odiseo_blog.controller.admin.duplicate_article:
+        class: Odiseo\SyliusBlogPlugin\Controller\Admin\DuplicateArticleAction
+        public: true
+        arguments:
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.publishing.duplicator'
+            - '@odiseo_blog.manager.article'
+            - '@router'
+            - '@?security.csrf.token_manager'
+
+    odiseo_blog.grid_filter.article_state:
+        class: Odiseo\SyliusBlogPlugin\Grid\ArticleStateFilter
+        arguments:
+            - '@clock'
+        tags:
+            - { name: sylius.grid_filter, type: odiseo_blog_article_state, form_type: Sylius\Bundle\GridBundle\Form\Type\Filter\SelectFilterType }
+
+    odiseo_blog.twig.extension.publishing:
+        class: Odiseo\SyliusBlogPlugin\Twig\PublishingExtension
+        tags: ['twig.extension']
+
+    odiseo_blog.twig.runtime.publishing:
+        class: Odiseo\SyliusBlogPlugin\Twig\PublishingRuntime
+        arguments:
+            - '@odiseo_blog.publishing.visibility_checker'
+        tags: ['twig.runtime']
+
+    odiseo_blog.listener.publish_on_save:
+        class: Odiseo\SyliusBlogPlugin\Publishing\PublishOnSaveListener
+        arguments:
+            - '@request_stack'
+            - '@odiseo_blog.publishing.transition_applier'
+            - '@odiseo_blog.publishing.visibility_checker'
+        tags:
+            - { name: kernel.event_listener, event: odiseo_blog.article.pre_update }

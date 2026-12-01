@@ -15,6 +15,7 @@ use Sylius\Bundle\ResourceBundle\Form\Type\ResourceTranslationsType;
 use Sylius\Component\Channel\Model\ChannelInterface;
 use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
@@ -47,6 +48,12 @@ final class ArticleType extends AbstractResourceType
                 'label' => 'sylius.ui.channels',
                 'multiple' => true,
                 'expanded' => true,
+                'required' => false,
+            ])
+            ->add('publishedAt', DateTimeType::class, [
+                'label' => 'odiseo_blog.form.article.published_at',
+                'help' => 'odiseo_blog.form.article.published_at_help',
+                'widget' => 'single_text',
                 'required' => false,
             ])
             ->add('featured', CheckboxType::class, [

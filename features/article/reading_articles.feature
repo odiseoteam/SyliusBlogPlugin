@@ -2,7 +2,7 @@
 Feature: Reading articles
     In order to discover the products of the store
     As a Visitor
-    I want to see the products, images, callouts and questions an article shows
+    I want to read the published articles, with the products, images, callouts and questions they show
 
     Background:
         Given the store operates on a single channel in "United States"
@@ -44,3 +44,32 @@ Feature: Reading articles
         Given the "Brewing guide" article answers "How long does it brew?" with "Four minutes."
         When I read the "Brewing guide" article
         Then I should see the question "How long does it brew?" answered with "Four minutes." in it
+
+    @ui
+    Scenario: Not finding a draft
+        Given the blog has an article "Tea time"
+        When I try to read the "Tea time" article
+        Then I should not find it
+
+    @ui
+    Scenario: Not finding an archived article
+        Given the blog has an archived article "Tea time"
+        When I try to read the "Tea time" article
+        Then I should not find it
+
+    @ui
+    Scenario: Not finding an article of another channel
+        Given the store also operates on another channel named "Mobile"
+        And the blog has a published article "Tea time" in the "Mobile" channel
+        When I try to read the "Tea time" article in the "United States" channel
+        Then I should not find it
+
+    @ui
+    Scenario: Reading a scheduled article once its date comes
+        Given it is "2026-06-01 10:00" now
+        And the blog has an article "Tea time" scheduled for "2026-06-15 09:00"
+        When I try to read the "Tea time" article
+        Then I should not find it
+        When it is "2026-06-15 09:00" now
+        And I read the "Tea time" article
+        Then I should be reading "Tea time"

@@ -3,16 +3,17 @@
 # Articles
 
 Articles are managed in the admin, under **Blog › Articles**. The list shows each article's image, title, code, state,
-publication date, authors and channels. It can be searched by code and title, and filtered by state, channel,
-category, author and publication date.
+publication date, authors and channels. It can be searched by code and title, and filtered by state (draft, scheduled,
+published or archived), channel, category, author and publication date.
 
 | Field | | Notes |
 | --- | --- | --- |
 | Code | Required | Unique. Letters, numbers, dashes and underscores. It can't be changed later. |
+| Publication date | Optional | Empty, it takes the moment the article is published. In the future, the article is scheduled. It orders the listings. |
 | Featured | | |
 | Comments enabled | | On by default. |
 | Authors | Optional | Enabled [authors](authors.md), in byline order: the order they are added in. To move one, remove it and add it again. A new article starts signed by the author linked to the administrator writing it. |
-| Channels | Optional | All of them are checked on a new article. Without channels, the article isn't shown anywhere. |
+| Channels | Optional | All of them are checked on a new article. A published article needs at least one. |
 | Image | Optional | Stored like the rest of the [images](images.md). A button removes it, with its file and thumbnails. |
 | Main category | Optional | It is added to the categories when saving. |
 | Categories and tags | Optional | |
@@ -24,6 +25,34 @@ category, author and publication date.
 | Meta title and description | Per locale | |
 
 New articles are drafts.
+
+## Publishing
+
+An article is a draft, published or archived. Readers see an article that is published, whose publication date
+has come, in the channel they browse and written in their language. A published article with its date still to
+come shows as **Scheduled**, with the date, and readers see it from then on, with no cron job.
+
+| Action | From | To | |
+| --- | --- | --- | --- |
+| **Save and publish** | Draft | Published | Saves the changes too. Without a publication date, it takes the current one. |
+| **Unpublish** | Published | Draft | Keeps the publication date. |
+| **Archive** | Draft or published | Archived | Keeps when it was archived. |
+| **Restore** | Archived | Draft | |
+
+**Save and publish** and **Restore** are next to **Update** on the article; **Unpublish**, **Archive** and
+**Duplicate** are under **Actions**, and ask first. The list publishes or restores an article from its row, and
+publishes or archives the checked ones at once: those it can't change are listed with the reason.
+
+A published article needs at least one channel: without one, publishing it, or saving it without channels, is
+refused and says why. **Save and publish** still saves the other changes.
+
+**Duplicate** saves a draft copy, without a publication date, and opens it. Its code and slugs end in `-copy`
+(`-copy-2` and on when taken), and the image is copied to a file of its own. The copy starts its own history.
+
+The states are the `odiseo_blog_article` Symfony workflow, so listen to its events
+(`workflow.odiseo_blog_article.completed.publish` and the like) to act when an article changes. In code,
+`ArticleVisibilityCheckerInterface` tells whether readers see an article, and
+`ArticleRepositoryInterface::createVisibleQueryBuilder()` lists the ones they see, with the same rule.
 
 When the image lacks its alt text in a language the article is written in, the form warns about it. The article
 can still be saved.

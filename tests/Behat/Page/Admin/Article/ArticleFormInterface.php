@@ -39,6 +39,8 @@ interface ArticleFormInterface
 
     public function getContentEditorStats(string $localeCode): string;
 
+    public function setPublicationDate(string $dateTime): void;
+
     public function markAsFeatured(): void;
 
     public function isAvailableInChannel(string $channelName): bool;

@@ -34,6 +34,7 @@
             <argument type="service" id="odiseo_blog.repository.author" />
             <argument type="service" id="sylius.uploader.image" />
             <argument type="service" id="behat.mink.parameters" />
+            <argument type="service" id="clock" />
             <tag name="fob.context_service" />
         </service>
 
@@ -73,6 +74,7 @@
         <!-- UI shop contexts -->
         <service id="odiseo_blog.behat.context.ui.shop.reading_articles" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Shop\ReadingArticlesContext">
             <argument type="service" id="odiseo_blog.behat.page.shop.article.show" />
+            <argument type="service" id="sylius.behat.channel_context_setter" />
             <tag name="fob.context_service" />
         </service>
 
@@ -93,6 +95,15 @@
             <argument type="service" id="sylius.behat.shared_storage" />
             <argument type="service" id="doctrine.orm.entity_manager" />
             <argument>%odiseo_blog.model.article_version.class%</argument>
+            <tag name="fob.context_service" />
+        </service>
+
+        <service id="odiseo_blog.behat.context.ui.admin.publishing_articles" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Admin\PublishingArticlesContext">
+            <argument type="service" id="odiseo_blog.behat.page.admin.article.index" />
+            <argument type="service" id="odiseo_blog.behat.page.admin.article.update" />
+            <argument type="service" id="sylius.behat.notification_checker.admin" />
+            <argument type="service" id="odiseo_blog.repository.article" />
+            <argument type="service" id="odiseo_blog.manager.article" />
             <tag name="fob.context_service" />
         </service>
 

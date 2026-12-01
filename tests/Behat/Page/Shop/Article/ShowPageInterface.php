@@ -8,6 +8,10 @@ use FriendsOfBehat\PageObjectExtension\Page\SymfonyPageInterface;
 
 interface ShowPageInterface extends SymfonyPageInterface
 {
+    public function isFound(): bool;
+
+    public function getTitle(): string;
+
     public function hasProduct(string $name): bool;
 
     public function hasImage(string $alt): bool;

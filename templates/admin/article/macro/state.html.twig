@@ -1,0 +1,10 @@
+{# The state of an article; a published one with its date still to come shows as scheduled, with the date. #}
+{% macro state_badge(article) %}
+    {% set state = odiseo_blog_article_is_scheduled(article) ? 'scheduled' : article.state %}
+    {% set classes = {draft: 'bg-secondary-lt', scheduled: 'bg-azure-lt', published: 'bg-success-lt', archived: 'bg-dark-lt'} %}
+    <span class="badge {{ classes[state]|default('') }}" {{ sylius_test_html_attribute('state', state) }}
+        {%- if state == 'scheduled' %} title="{{ article.publishedAt|format_datetime('full', 'short') }}"{% endif %}>
+        {{ ('odiseo_blog.article.state.' ~ state)|trans }}
+        {%- if state == 'scheduled' %} · {{ article.publishedAt|format_datetime('medium', 'short') }}{% endif %}
+    </span>
+{% endmacro %}

@@ -1,0 +1,9 @@
+{% import '@SyliusAdmin/shared/helper/header.html.twig' as header %}
+{% from '@OdiseoSyliusBlogPlugin/admin/article/macro/state.html.twig' import state_badge %}
+
+<div class="col-12 col-md">
+    <div class="d-md-flex gap-2 align-items-center">
+        {{ header.h1('sylius.ui.edit'|trans ~ ' ' ~ 'odiseo_blog.ui.article'|trans) }}
+        {{ state_badge(hookable_metadata.context.resource) }}
+    </div>
+</div>

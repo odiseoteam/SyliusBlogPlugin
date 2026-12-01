@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Odiseo\SyliusBlogPlugin\Integration\Validator;
 
 use Odiseo\SyliusBlogPlugin\Entity\ArticleImage;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
 use Odiseo\SyliusBlogPlugin\Entity\BlogChannelConfiguration;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -72,6 +73,18 @@ final class ModelValidationTest extends DatabaseTestCase
             ['mainCategory' => 'odiseo_blog.article.main_category.not_in_categories'],
             $this->violations($article),
         );
+    }
+
+    public function testAPublishedArticleIsInAChannel(): void
+    {
+        $article = $this->article('post');
+        self::assertSame([], $this->violations($article), 'A draft needs no channel.');
+
+        $article->setState(ArticleInterface::STATE_PUBLISHED);
+        self::assertSame(['channels' => 'odiseo_blog.article.channels.required_to_publish'], $this->violations($article));
+
+        $article->addChannel($this->channel('WEB'));
+        self::assertSame([], $this->violations($article));
     }
 
     public function testImagesOnlyTakeTheImageTypesSyliusAllows(): void

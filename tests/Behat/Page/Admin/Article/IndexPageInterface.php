@@ -19,4 +19,14 @@ interface IndexPageInterface extends BaseIndexPageInterface
     public function chooseCategoryFilter(string $categoryName): void;
 
     public function chooseAuthorFilter(string $authorName): void;
+
+    public function applyTransitionTo(string $title, string $transition): void;
+
+    public function checkArticle(string $title): void;
+
+    public function applyBulkTransition(string $transition): void;
+
+    public function getWarning(): ?string;
+
+    public function getStateOf(string $title): string;
 }

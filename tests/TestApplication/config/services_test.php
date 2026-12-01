@@ -11,7 +11,7 @@ return function (ContainerConfigurator $container) {
     $container->services()
         ->set(ArticlePageController::class)
         ->public()
-        ->args([new Reference('doctrine.orm.entity_manager'), new Reference('twig'), '%odiseo_blog.model.article.class%'])
+        ->args([new Reference('odiseo_blog.repository.article'), new Reference('sylius.context.channel'), new Reference('clock'), new Reference('twig')])
         ->tag('controller.service_arguments');
 
     if (str_starts_with($container->env(), 'test')) {

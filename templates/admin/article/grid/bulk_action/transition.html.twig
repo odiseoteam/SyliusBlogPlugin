@@ -1,0 +1,31 @@
+{# Like Sylius' bulk delete: the checked rows are sent by its script, after a confirmation. #}
+{% set transition = options.transition %}
+{% set modal_id = 'bulk-' ~ transition %}
+
+{% component 'sylius_admin:confirmation_modal' with {modal_id: modal_id, type: 'bulk-' ~ transition} %}
+    {% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+    {% block trigger %}
+        {{ button.default({
+            text: action.label|trans,
+            icon: action.icon,
+            disabled: true,
+            attr: 'data-check-all-action=index data-bs-toggle=modal data-bs-target=#' ~ modal_id ~ ' data-test-bulk-transition=' ~ transition,
+        }) }}
+    {% endblock %}
+    {% block header %}
+        <div class="py-3">
+            <h1 class="modal-title">{{ ('odiseo_blog.ui.confirm_bulk_' ~ transition ~ '_title')|trans }}</h1>
+            <p class="text-secondary mb-0 mt-2">{{ ('odiseo_blog.ui.confirm_bulk_' ~ transition ~ '_help')|trans }}</p>
+        </div>
+    {% endblock %}
+    {% block footer %}
+        <form action="{{ path('odiseo_blog_admin_article_bulk_transition', {transition: transition}) }}" method="post" data-bulk-delete="index">
+            <input type="hidden" name="_method" value="PUT">
+            {% if sylius_csrf_protection_enabled() %}
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('odiseo_blog_article_bulk_' ~ transition) }}">
+            {% endif %}
+            {{ button.default({text: 'sylius.ui.cancel'|trans, attr: 'data-bs-dismiss=modal'}) }}
+            {{ button.default({text: action.label|trans, type: 'submit', class: 'btn-primary', attr: 'data-test-confirm-bulk-transition=' ~ transition}) }}
+        </form>
+    {% endblock %}
+{% endcomponent %}

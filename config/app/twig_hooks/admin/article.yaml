@@ -47,6 +47,9 @@ sylius_twig_hooks:
             code:
                 template: '@OdiseoSyliusBlogPlugin/admin/shared/form/sections/general/code.html.twig'
                 priority: 200
+            published_at:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/form/sections/general/published_at.html.twig'
+                priority: 150
             comments_enabled:
                 template: '@OdiseoSyliusBlogPlugin/admin/article/form/sections/general/comments_enabled.html.twig'
                 priority: 100
@@ -113,10 +116,22 @@ sylius_twig_hooks:
                     rendered_field: title
                 priority: 100
 
+        'odiseo_blog.admin.article.update.content.header.title_block':
+            title:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/update/title.html.twig'
+                priority: 100
+
+        # History and Actions, then Back, the transition of the state and Update.
         'odiseo_blog.admin.article.update.content.header.title_block.actions':
             history:
                 template: '@OdiseoSyliusBlogPlugin/admin/article/update/history.html.twig'
-                priority: 150
+                priority: 300
+            actions:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/update/actions.html.twig'
+                priority: 250
+            publish:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/update/publish.html.twig'
+                priority: 50
 
         'odiseo_blog.admin.article.update.content.form':
             # Same name as the Sylius common form hookable, so it replaces it.
@@ -154,6 +169,9 @@ sylius_twig_hooks:
             code:
                 template: '@OdiseoSyliusBlogPlugin/admin/shared/form/sections/general/code.html.twig'
                 priority: 200
+            published_at:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/form/sections/general/published_at.html.twig'
+                priority: 150
             comments_enabled:
                 template: '@OdiseoSyliusBlogPlugin/admin/article/form/sections/general/comments_enabled.html.twig'
                 priority: 100

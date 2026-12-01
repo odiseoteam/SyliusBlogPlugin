@@ -3,6 +3,7 @@ default:
         ui_reading_articles:
             contexts:
                 - sylius.behat.context.hook.doctrine_orm
+                - sylius.behat.context.hook.calendar
 
                 - sylius.behat.context.transform.channel
                 - sylius.behat.context.transform.lexical
@@ -10,6 +11,7 @@ default:
                 - sylius.behat.context.transform.shared_storage
                 - odiseo_blog.behat.context.transform.article
 
+                - sylius.behat.context.setup.calendar
                 - sylius.behat.context.setup.channel
                 - sylius.behat.context.setup.product
                 - odiseo_blog.behat.context.setup.article
