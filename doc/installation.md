@@ -45,10 +45,11 @@ odiseo_blog_shop:
 
 The shop pages hang from `/{_locale}/blog`; change `blog` to move them. See [shop](shop.md).
 
-## 5. Install the editor
+## 5. Install the admin assets
 
-The content editor is a Stimulus controller with [Tiptap](https://tiptap.dev). Like Sylius' own admin
-controllers, it ships as an npm package that your application depends on locally.
+The content editor is a Stimulus controller with [Tiptap](https://tiptap.dev), and sharing a preview is
+another one. Like Sylius' own admin controllers, they ship as an npm package that your application depends on
+locally.
 
 ```json
 // package.json
@@ -70,6 +71,10 @@ controllers, it ships as an npm package that your application depends on locally
                 "autoimport": {
                     "@odiseoteam/sylius-blog-plugin/styles/editor.css": true
                 }
+            },
+            "share-preview": {
+                "enabled": true,
+                "fetch": "lazy"
             }
         }
     }
@@ -81,7 +86,7 @@ yarn install --force
 yarn build
 ```
 
-Skip this step and the content is still typed as Tiptap JSON. See [the editor](editor.md).
+Skip this step and the content is still typed as Tiptap JSON, and previews can't be shared. See [the editor](editor.md).
 
 ## 6. Run the migrations
 

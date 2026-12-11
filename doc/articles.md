@@ -57,6 +57,22 @@ The states are the `odiseo_blog_article` Symfony workflow, so listen to its even
 When the image lacks its alt text in a language the article is written in, the form warns about it. The article
 can still be saved.
 
+## Preview
+
+**Preview** on the article opens it in the shop, as it was last saved, before readers see it. With several
+channels or languages, it asks which. A notice on top says it is a preview. It isn't offered on an archived
+article, and is disabled while the article has no channel that shows the blog.
+
+**Actions › Share preview** gives a link for people outside the admin, that lasts 1, 7 or 30 days
+([configurable](configuration.md#preview)) and shows the article as it is saved each time it is opened.
+
+Anyone with a link can see the article, and a link can't be cancelled on its own: it stops working when it
+expires, or at once when the article is archived, deleted or taken out of the channel. Once the article is published, its
+links lead to its page. The preview tells search engines not to list it, isn't cached, and doesn't give its
+link to the sites it links to.
+
+The links are signed with the secret of the application (`kernel.secret`), so changing it cancels all of them.
+
 ## History
 
 Each time an article is saved with a change, from the admin or from code, a version of it is kept. **History**,

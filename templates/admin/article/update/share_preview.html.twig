@@ -1,0 +1,53 @@
+{# A link to the preview for people outside the admin, signed when the dialog asks for it. #}
+{% set days = odiseo_blog_preview_share_days() %}
+
+<div
+    class="modal fade"
+    id="article-share-preview"
+    tabindex="-1"
+    aria-hidden="true"
+    aria-labelledby="article_share_preview_title"
+    data-controller="odiseo-blog-share-preview"
+    data-odiseo-blog-share-preview-expires-value="{{ 'odiseo_blog.ui.share_preview_expires'|trans }}"
+    data-action="show.bs.modal->odiseo-blog-share-preview#load"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="article_share_preview_title">{{ 'odiseo_blog.ui.share_preview'|trans }}</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'sylius.ui.close'|trans }}"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary">{{ 'odiseo_blog.ui.share_preview_help'|trans }}</p>
+                <div class="mb-3{{ targets|length == 1 ? ' d-none' }}">
+                    <label class="form-label" for="article_share_preview_target">{{ 'odiseo_blog.ui.share_preview_target'|trans }}</label>
+                    <select class="form-select" id="article_share_preview_target" data-odiseo-blog-share-preview-target="place" data-action="odiseo-blog-share-preview#load">
+                        {% for target in targets %}
+                            <option value="{{ path('odiseo_blog_admin_article_preview_link', {id: article.id, channelCode: target.channel.code, localeCode: target.locale}) }}">
+                                {{ target.channel.name }} · {{ target.locale|sylius_locale_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="article_share_preview_days">{{ 'odiseo_blog.ui.share_preview_days'|trans }}</label>
+                    <select class="form-select" id="article_share_preview_days" data-odiseo-blog-share-preview-target="days" data-action="odiseo-blog-share-preview#load" {{ sylius_test_html_attribute('preview-days') }}>
+                        {% for option in days.options %}
+                            <option value="{{ option }}"{{ option == days.default ? ' selected' }}>{{ 'odiseo_blog.ui.days'|trans({'%count%': option}) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <label class="form-label" for="article_share_preview_link">{{ 'odiseo_blog.ui.share_preview_link'|trans }}</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="article_share_preview_link" readonly data-odiseo-blog-share-preview-target="link" {{ sylius_test_html_attribute('preview-link') }}>
+                    <button type="button" class="btn btn-primary" disabled data-odiseo-blog-share-preview-target="copy" data-action="odiseo-blog-share-preview#copy">
+                        <span data-odiseo-blog-share-preview-target="copyLabel">{{ 'odiseo_blog.ui.copy'|trans }}</span>
+                        <span data-odiseo-blog-share-preview-target="copiedLabel" hidden>{{ 'odiseo_blog.ui.copied'|trans }}</span>
+                    </button>
+                </div>
+                <div class="form-hint" role="status" data-odiseo-blog-share-preview-target="expiration"></div>
+                <div class="alert alert-danger mt-3 mb-0" role="alert" data-odiseo-blog-share-preview-target="error" hidden>{{ 'odiseo_blog.ui.share_preview_error'|trans }}</div>
+            </div>
+        </div>
+    </div>
+</div>

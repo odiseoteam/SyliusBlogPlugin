@@ -242,6 +242,13 @@ final class ArticleContext implements Context
         ]]]]);
     }
 
+    #[Given('the :article article has been archived')]
+    public function theArticleHasBeenArchived(ArticleInterface $article): void
+    {
+        $article->setState(ArticleInterface::STATE_ARCHIVED);
+        $this->manager->flush();
+    }
+
     /** Uploads a file of the fixtures as the editor does, and returns its path. */
     private function storeMedia(string $file): string
     {

@@ -57,6 +57,9 @@ sylius_twig_hooks:
                 priority: 100
 
         'odiseo_blog.shop.article.show':
+            preview:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/preview.html.twig'
+                priority: 100
             content:
                 template: '@OdiseoSyliusBlogPlugin/shop/article/show/content.html.twig'
                 priority: 0

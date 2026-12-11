@@ -37,6 +37,26 @@ final class ConfigurationTest extends TestCase
         );
     }
 
+    public function testAPreviewIsSharedForADayAWeekOrAMonthByDefault(): void
+    {
+        self::assertSame(['share_days' => [1, 7, 30], 'default_share_days' => 7], $this->process([])['preview']);
+    }
+
+    public function testTheDaysAPreviewIsSharedForCanBeReplaced(): void
+    {
+        $preview = ['share_days' => [2, 14], 'default_share_days' => 14];
+
+        self::assertSame($preview, $this->process([['preview' => $preview]])['preview']);
+    }
+
+    public function testTheDaysPickedAtFirstAreOneOfTheOptions(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessage('"default_share_days" must be one of "share_days"');
+
+        $this->process([['preview' => ['share_days' => [1, 30]]]]);
+    }
+
     public function testTheNetworksCanBeReplaced(): void
     {
         self::assertSame(

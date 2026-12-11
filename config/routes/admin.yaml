@@ -56,6 +56,23 @@ odiseo_blog_admin_article_duplicate:
     defaults:
         _controller: odiseo_blog.controller.admin.duplicate_article
 
+# Each signs a new link: the first goes to it, the second gives it to share.
+odiseo_blog_admin_article_preview:
+    path: /blog/articles/{id}/preview/{channelCode}/{localeCode}
+    methods: [GET]
+    requirements:
+        id: '\d+'
+    defaults:
+        _controller: odiseo_blog.controller.admin.article_preview::showAction
+
+odiseo_blog_admin_article_preview_link:
+    path: /blog/articles/{id}/preview/{channelCode}/{localeCode}/link
+    methods: [GET]
+    requirements:
+        id: '\d+'
+    defaults:
+        _controller: odiseo_blog.controller.admin.article_preview::linkAction
+
 # Nested in its article, like the variants of a product.
 odiseo_blog_admin_article_version_index:
     path: /blog/articles/{articleId}/versions

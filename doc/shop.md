@@ -9,6 +9,7 @@ The blog has its own pages in the shop, under the prefix its routes are imported
 | --- | --- | --- |
 | Index | `/blog` | The latest articles. `?q=` searches them. |
 | Article | `/blog/{slug}` | |
+| Preview | `/blog/preview/{code}` | An article readers don't see yet, only with a [signed link](articles.md#preview). |
 | Category | `/blog/category/{slug}` | With the articles of its subcategories. |
 | Tag | `/blog/tag/{slug}` | |
 | Author | `/blog/author/{slug}` | Who they are, their links and their articles. Disabled authors have no page. |
@@ -31,6 +32,8 @@ The pages are drawn with Twig hooks and Bootstrap, like the pages of Sylius:
   `odiseo_blog.shop.<page>.listing…`, where the page is `index`, `search`, `category`, `tag`, `author` or
   `archive`. The author page already replaces the header of the list that way.
 - `odiseo_blog.shop.article.show` and below draw an article.
+- The preview draws the same hooks with `preview` in their context, so anything that shouldn't be in a preview can
+  check `hookable_metadata.context.preview`.
 - The link in the menu is the `odiseo_blog` hookable of `sylius_shop.base.header.navbar.menu`. Sylius draws
   that menu only when the channel has categories to show. To leave the menu alone:
 

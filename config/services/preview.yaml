@@ -1,0 +1,47 @@
+services:
+    odiseo_blog.preview.links:
+        class: Odiseo\SyliusBlogPlugin\Preview\PreviewLinks
+        arguments:
+            - '@router'
+            - '@uri_signer'
+            - '@sylius.twig.extension.channel_url'
+            - '@request_stack'
+
+    odiseo_blog.preview.targets:
+        class: Odiseo\SyliusBlogPlugin\Preview\PreviewTargets
+        arguments:
+            - '@odiseo_blog.provider.channel_configuration'
+
+    odiseo_blog.controller.admin.article_preview:
+        class: Odiseo\SyliusBlogPlugin\Controller\Admin\ArticlePreviewController
+        public: true
+        arguments:
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.preview.targets'
+            - '@odiseo_blog.preview.links'
+            - '@clock'
+            - '%odiseo_blog.preview.share_days%'
+
+    odiseo_blog.controller.shop.preview_article:
+        class: Odiseo\SyliusBlogPlugin\Controller\Shop\PreviewArticleAction
+        public: true
+        arguments:
+            - '@odiseo_blog.shop.context'
+            - '@odiseo_blog.preview.links'
+            - '@odiseo_blog.preview.targets'
+            - '@odiseo_blog.repository.article'
+            - '@odiseo_blog.publishing.visibility_checker'
+            - '@router'
+            - '@twig'
+
+    odiseo_blog.twig.extension.preview:
+        class: Odiseo\SyliusBlogPlugin\Twig\PreviewExtension
+        tags: ['twig.extension']
+
+    odiseo_blog.twig.runtime.preview:
+        class: Odiseo\SyliusBlogPlugin\Twig\PreviewRuntime
+        arguments:
+            - '@odiseo_blog.preview.targets'
+            - '%odiseo_blog.preview.share_days%'
+            - '%odiseo_blog.preview.default_share_days%'
+        tags: ['twig.runtime']

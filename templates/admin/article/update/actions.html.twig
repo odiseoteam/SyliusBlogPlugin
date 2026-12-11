@@ -1,15 +1,22 @@
-{# Unpublish, archive and duplicate: each acts on the article as saved, so they ask first. #}
+{# Share the preview; unpublish, archive and duplicate, which act on the article as saved, so they ask first. #}
 {% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
 
 {% set article = hookable_metadata.context.resource %}
 {% set can_unpublish = sylius_sm_can(article, 'odiseo_blog_article', 'unpublish') %}
 {% set can_archive = sylius_sm_can(article, 'odiseo_blog_article', 'archive') %}
+{% set targets = odiseo_blog_article_preview_targets(article) %}
 
 <div class="dropdown">
     <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" {{ sylius_test_html_attribute('article-actions') }}>
         {{ 'sylius.ui.actions'|trans }}
     </button>
     <div class="dropdown-menu dropdown-menu-end">
+        {% if targets is not empty %}
+            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#article-share-preview" {{ sylius_test_html_attribute('share-preview') }}>
+                {{ ux_icon('odiseo-blog:share', {class: 'icon dropdown-item-icon'}) }}
+                {{ 'odiseo_blog.ui.share_preview'|trans }}
+            </button>
+        {% endif %}
         {% if can_unpublish %}
             <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#article-unpublish">
                 {{ ux_icon('tabler:eye-off', {class: 'icon dropdown-item-icon'}) }}
@@ -29,6 +36,9 @@
     </div>
 </div>
 
+{% if targets is not empty %}
+    {{ include('@OdiseoSyliusBlogPlugin/admin/article/update/share_preview.html.twig', {article, targets}, with_context = false) }}
+{% endif %}
 {% if can_unpublish %}
     {{ _self.confirm('unpublish', article, path('odiseo_blog_admin_article_transition', {id: article.id, transition: 'unpublish'}), 'PUT', csrf_token(article.id)) }}
 {% endif %}

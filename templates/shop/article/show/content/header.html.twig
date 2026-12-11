@@ -11,11 +11,15 @@
         <p class="lead text-body-secondary">{{ article.excerpt }}</p>
     {% endif %}
     <p class="d-flex flex-wrap align-items-center gap-2 text-body-secondary mb-0">
-        {% if article.authors is not empty %}<span>{{ blog.authors(article, true) }}</span><span aria-hidden="true">·</span>{% endif %}
-        {{ blog.date(article.publishedAt) }}
+        {% if article.authors is not empty %}<span>{{ blog.authors(article, true) }}</span>{% endif %}
+        {# The preview of a draft has no date. #}
+        {% if article.publishedAt is not null %}
+            {% if article.authors is not empty %}<span aria-hidden="true">·</span>{% endif %}
+            {{ blog.date(article.publishedAt) }}
+        {% endif %}
         {% set minutes = odiseo_blog_reading_time(article) %}
         {% if minutes > 0 %}
-            <span aria-hidden="true">·</span>
+            {% if article.authors is not empty or article.publishedAt is not null %}<span aria-hidden="true">·</span>{% endif %}
             <span>{{ 'odiseo_blog.ui.minutes_to_read'|trans({'%count%': minutes}) }}</span>
         {% endif %}
     </p>

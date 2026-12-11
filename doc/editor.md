@@ -4,7 +4,7 @@
 
 The content of an article is written with a [Tiptap](https://tiptap.dev) editor. It saves the Tiptap JSON
 that the server validates and draws (see [content](content.md)). Install its assets as shown in
-[installation](installation.md#5-install-the-editor).
+[installation](installation.md#5-install-the-admin-assets).
 
 ## The toolbar
 

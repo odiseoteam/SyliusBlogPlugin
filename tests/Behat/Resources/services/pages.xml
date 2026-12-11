@@ -18,6 +18,7 @@
             <argument type="string">odiseo_blog_shop_archive</argument>
         </service>
         <service id="odiseo_blog.behat.page.shop.store" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Shop\StorePage" parent="sylius.behat.symfony_page" />
+        <service id="odiseo_blog.behat.page.shop.article.preview" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Shop\Article\PreviewPage" parent="sylius.behat.symfony_page" />
         <service id="odiseo_blog.behat.page.shop.article.show" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Shop\Article\ShowPage" parent="sylius.behat.symfony_page" />
         <service id="odiseo_blog.behat.page.admin.article.index" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Admin\Article\IndexPage" parent="sylius.behat.page.admin.crud.index">
             <argument type="string">odiseo_blog_admin_article_index</argument>

@@ -29,6 +29,7 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 - Publishing: the `odiseo_blog_article` Symfony workflow publishes, unpublishes, archives and restores articles. A publication date in the future schedules an article, shown as such in the list and its filter, and an article needs a channel to be published. The article saves and publishes with one button and keeps the other transitions under its actions; the list applies them by row and publishes or archives in bulk. `ArticleVisibilityCheckerInterface` and `ArticleRepositoryInterface::createVisibleQueryBuilder()` tell what readers see. Articles keep when they were archived (`archivedAt`).
 - Duplicating an article: a draft copy with `-copy` in its code and slugs and its own image file.
 - Blog pages in the shop, under `/{_locale}/blog`: the index with search, articles, categories (with their subcategories), tags, authors and months, with a sidebar of the blog description, categories, tags and months, and a link in the main menu where the blog is enabled. They are drawn with `odiseo_blog.shop.*` Twig hooks and are a 404 where the blog is disabled. The search runs behind `ArticleSearchInterface`, with a portable `LIKE` by default.
+- Previewing articles: **Preview** on an article opens it in the shop before readers see it, and **Share preview** gives a signed link that lasts the days chosen (`odiseo_sylius_blog.preview`). The preview is kept out of search engines and caches.
 - Installation guide in `doc/`.
 
 ### Changed

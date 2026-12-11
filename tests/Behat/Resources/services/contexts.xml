@@ -108,6 +108,15 @@
             <tag name="fob.context_service" />
         </service>
 
+        <service id="odiseo_blog.behat.context.ui.previewing_articles" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\PreviewingArticlesContext">
+            <argument type="service" id="odiseo_blog.behat.page.admin.article.update" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.article.preview" />
+            <argument type="service" id="odiseo_blog.preview.links" />
+            <argument type="service" id="sylius.behat.shared_storage" />
+            <argument type="service" id="clock" />
+            <tag name="fob.context_service" />
+        </service>
+
         <service id="odiseo_blog.behat.context.ui.admin.publishing_articles" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Admin\PublishingArticlesContext">
             <argument type="service" id="odiseo_blog.behat.page.admin.article.index" />
             <argument type="service" id="odiseo_blog.behat.page.admin.article.update" />
