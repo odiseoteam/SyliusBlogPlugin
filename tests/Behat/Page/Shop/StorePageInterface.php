@@ -9,4 +9,7 @@ use FriendsOfBehat\PageObjectExtension\Page\SymfonyPageInterface;
 interface StorePageInterface extends SymfonyPageInterface
 {
     public function hasBlogInTheMenu(): bool;
+
+    /** Picks a language in the header, which every page of the store has. */
+    public function switchLanguage(string $code): void;
 }

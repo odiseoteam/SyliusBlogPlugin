@@ -30,6 +30,8 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 - Duplicating an article: a draft copy with `-copy` in its code and slugs and its own image file.
 - Blog pages in the shop, under `/{_locale}/blog`: the index with search, articles, categories (with their subcategories), tags, authors and months, with a sidebar of the blog description, categories, tags and months, and a link in the main menu where the blog is enabled. They are drawn with `odiseo_blog.shop.*` Twig hooks and are a 404 where the blog is disabled. The search runs behind `ArticleSearchInterface`, with a portable `LIKE` by default.
 - Previewing articles: **Preview** on an article opens it in the shop before readers see it, and **Share preview** gives a signed link that lasts the days chosen (`odiseo_sylius_blog.preview`). The preview is kept out of search engines and caches.
+- Old addresses of the articles: when the slug of an article that was published changes, the old one redirects to it (301).
+- Switching the language of the store in the blog stays in the same page, at its translated slug, or goes to the index of the blog.
 - Installation guide in `doc/`.
 
 ### Changed

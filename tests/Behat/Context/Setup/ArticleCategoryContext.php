@@ -9,22 +9,39 @@ use Behat\Step\Given;
 use Doctrine\Persistence\ObjectManager;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryImage;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryInterface;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryTranslationInterface;
 use Odiseo\SyliusBlogPlugin\Factory\ArticleCategoryFactoryInterface;
 use Sylius\Component\Core\Uploader\ImageUploaderInterface;
 use Sylius\Component\Product\Generator\SlugGeneratorInterface;
+use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Webmozart\Assert\Assert;
 
 final class ArticleCategoryContext implements Context
 {
-    /** @param array<string, mixed>|\ArrayAccess<string, mixed> $minkParameters */
+    /**
+     * @param array<string, mixed>|\ArrayAccess<string, mixed> $minkParameters
+     * @param FactoryInterface<ArticleCategoryTranslationInterface> $translationFactory
+     */
     public function __construct(
         private readonly ArticleCategoryFactoryInterface $categoryFactory,
         private readonly ObjectManager $manager,
         private readonly SlugGeneratorInterface $slugGenerator,
         private readonly ImageUploaderInterface $imageUploader,
         private readonly array|\ArrayAccess $minkParameters,
+        private readonly FactoryInterface $translationFactory,
     ) {
+    }
+
+    #[Given('the :category category is called :name in :code')]
+    public function theCategoryIsCalledIn(ArticleCategoryInterface $category, string $name, string $code): void
+    {
+        $translation = $this->translationFactory->createNew();
+        $translation->setLocale($code);
+        $translation->setName($name);
+        $translation->setSlug($this->slugGenerator->generate($name));
+        $category->addTranslation($translation);
+        $this->manager->flush();
     }
 
     #[Given('the blog has a category :name')]

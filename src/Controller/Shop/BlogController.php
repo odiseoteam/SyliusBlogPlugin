@@ -9,17 +9,22 @@ use Doctrine\ORM\QueryBuilder;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryTranslationInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleSlugRedirectInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleTagInterface;
 use Odiseo\SyliusBlogPlugin\Entity\AuthorInterface;
+use Odiseo\SyliusBlogPlugin\Publishing\ArticleVisibilityCheckerInterface;
 use Odiseo\SyliusBlogPlugin\Repository\ArticleRepositoryInterface;
 use Odiseo\SyliusBlogPlugin\Shop\ArticleListing;
 use Odiseo\SyliusBlogPlugin\Shop\ArticleSearchInterface;
 use Odiseo\SyliusBlogPlugin\Shop\BlogContext;
 use Odiseo\SyliusBlogPlugin\Shop\BlogSidebar;
 use Pagerfanta\Exception\OutOfRangeCurrentPageException;
+use Sylius\Resource\Doctrine\Persistence\RepositoryInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
 /**
@@ -30,6 +35,7 @@ final class BlogController
 {
     /**
      * @param ArticleRepositoryInterface<ArticleInterface> $articleRepository
+     * @param RepositoryInterface<ArticleSlugRedirectInterface> $redirectRepository
      * @param class-string<ArticleCategoryInterface> $categoryClass
      * @param class-string<ArticleTagInterface> $tagClass
      * @param class-string<AuthorInterface> $authorClass
@@ -41,6 +47,9 @@ final class BlogController
         private readonly ArticleRepositoryInterface $articleRepository,
         private readonly EntityManagerInterface $manager,
         private readonly Environment $twig,
+        private readonly RepositoryInterface $redirectRepository,
+        private readonly ArticleVisibilityCheckerInterface $visibilityChecker,
+        private readonly UrlGeneratorInterface $urlGenerator,
         private readonly string $categoryClass,
         private readonly string $tagClass,
         private readonly string $authorClass,
@@ -63,12 +72,12 @@ final class BlogController
         return $this->listing($request, 'search', $this->listing->matching($phrase), ['phrase' => $phrase]);
     }
 
-    public function showAction(string $slug): Response
+    public function showAction(Request $request, string $slug): Response
     {
         $configuration = $this->context->getConfiguration();
         $article = $this->articleRepository->findOneVisibleBySlug($slug, $this->context->getChannel(), $this->context->getLocaleCode(), $this->context->getNow());
         if (null === $article) {
-            throw new NotFoundHttpException(sprintf('There is no article "%s" here.', $slug));
+            return $this->redirectOldSlug($request, $slug);
         }
 
         return new Response($this->twig->render('@OdiseoSyliusBlogPlugin/shop/article/show.html.twig', [
@@ -123,6 +132,25 @@ final class BlogController
         $start = new \DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month));
 
         return $this->listing($request, 'archive', $this->listing->publishedIn($start), ['month' => $start]);
+    }
+
+    /** To the article that had the slug before. */
+    private function redirectOldSlug(Request $request, string $slug): Response
+    {
+        $localeCode = $this->context->getLocaleCode();
+        $article = $this->redirectRepository->findOneBy(['locale' => $localeCode, 'slug' => $slug])?->getArticle();
+        if (null === $article || !$this->visibilityChecker->isVisible($article, $this->context->getChannel(), $localeCode)) {
+            throw new NotFoundHttpException(sprintf('There is no article "%s" here.', $slug));
+        }
+
+        $parameters = $request->query->all();
+        unset($parameters['_locale']);
+        $parameters['slug'] = $article->getTranslation($localeCode)->getSlug();
+        $response = new RedirectResponse($this->urlGenerator->generate('odiseo_blog_shop_article_show', $parameters), Response::HTTP_MOVED_PERMANENTLY);
+        // Browsers keep these forever, and the slug can be used again.
+        $response->setMaxAge(3600);
+
+        return $response;
     }
 
     /**

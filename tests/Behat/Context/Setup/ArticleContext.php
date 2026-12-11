@@ -11,6 +11,7 @@ use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleImage;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleTagInterface;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleTranslationInterface;
 use Odiseo\SyliusBlogPlugin\Entity\AuthorInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ContentMedia;
 use Odiseo\SyliusBlogPlugin\Repository\AuthorRepositoryInterface;
@@ -29,6 +30,7 @@ final class ArticleContext implements Context
     /**
      * @param FactoryInterface<ArticleInterface> $articleFactory
      * @param AuthorRepositoryInterface<AuthorInterface> $authorRepository
+     * @param FactoryInterface<ArticleTranslationInterface> $translationFactory
      * @param array<string, mixed>|\ArrayAccess<string, mixed> $minkParameters
      */
     public function __construct(
@@ -40,6 +42,7 @@ final class ArticleContext implements Context
         private readonly ImageUploaderInterface $imageUploader,
         private readonly array|\ArrayAccess $minkParameters,
         private readonly ClockInterface $clock,
+        private readonly FactoryInterface $translationFactory,
     ) {
     }
 
@@ -240,6 +243,24 @@ final class ArticleContext implements Context
             ['type' => 'faqQuestion', 'content' => [['type' => 'text', 'text' => $question]]],
             ['type' => 'faqAnswer', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => $answer]]]]],
         ]]]]);
+    }
+
+    #[Given('the :article article has been published')]
+    public function theArticleHasBeenPublished(ArticleInterface $article): void
+    {
+        $this->publish($article, $this->clock->now());
+        $this->manager->flush();
+    }
+
+    #[Given('the :article article is called :title in :code')]
+    public function theArticleIsCalledIn(ArticleInterface $article, string $title, string $code): void
+    {
+        $translation = $this->translationFactory->createNew();
+        $translation->setLocale($code);
+        $translation->setTitle($title);
+        $translation->setSlug($this->slugGenerator->generate($title));
+        $article->addTranslation($translation);
+        $this->manager->flush();
     }
 
     #[Given('the :article article has been archived')]

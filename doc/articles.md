@@ -18,7 +18,7 @@ published or archived), channel, category, author and publication date.
 | Main category | Optional | It is added to the categories when saving. |
 | Categories and tags | Optional | |
 | Title | Required, per locale | |
-| Slug | Required, per locale | Unique per locale. The button next to it generates it from the title. |
+| Slug | Required, per locale | Unique per locale. The button next to it generates it from the title. Once the article has been published, its old address [redirects](shop.md#addresses) to the new one. |
 | Excerpt | Per locale | A summary for listings and search results. |
 | Content | Per locale | Written with the [editor](editor.md). It is checked when saving: see [content](content.md). |
 | Image alt text | Per locale | Describes the image for those who can't see it. |

@@ -31,6 +31,35 @@ services:
             - '%odiseo_blog.model.article_category.class%'
             - '%odiseo_blog.model.article_tag.class%'
 
+    odiseo_blog.shop.alternate_url_resolver:
+        class: Odiseo\SyliusBlogPlugin\Shop\AlternateUrlResolver
+        arguments:
+            - '@odiseo_blog.shop.context'
+            - '@odiseo_blog.repository.article'
+            - '@doctrine.orm.entity_manager'
+            - '@router'
+            - '%odiseo_blog.model.article_category.class%'
+            - '%odiseo_blog.model.article_tag.class%'
+
+    odiseo_blog.shop.locale_switcher:
+        class: Odiseo\SyliusBlogPlugin\Shop\BlogLocaleSwitcher
+        decorates: sylius_shop.locale_switcher
+        decoration_on_invalid: ignore
+        arguments:
+            - '@.inner'
+            - '@odiseo_blog.shop.alternate_url_resolver'
+            - '@odiseo_blog.shop.context'
+            - '@router'
+
+    odiseo_blog.listener.article_slug_redirect:
+        class: Odiseo\SyliusBlogPlugin\EventListener\ArticleSlugRedirectListener
+        arguments:
+            - '@odiseo_blog.factory.article_slug_redirect'
+            - '@odiseo_blog.repository.article_slug_redirect'
+            - '@clock'
+        tags:
+            - { name: doctrine.event_listener, event: onFlush }
+
     odiseo_blog.controller.shop.blog:
         class: Odiseo\SyliusBlogPlugin\Controller\Shop\BlogController
         public: true
@@ -41,6 +70,9 @@ services:
             - '@odiseo_blog.repository.article'
             - '@doctrine.orm.entity_manager'
             - '@twig'
+            - '@odiseo_blog.repository.article_slug_redirect'
+            - '@odiseo_blog.publishing.visibility_checker'
+            - '@router'
             - '%odiseo_blog.model.article_category.class%'
             - '%odiseo_blog.model.article_tag.class%'
             - '%odiseo_blog.model.author.class%'
