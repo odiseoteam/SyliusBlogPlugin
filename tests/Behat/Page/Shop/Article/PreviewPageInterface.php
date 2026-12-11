@@ -8,7 +8,7 @@ use FriendsOfBehat\PageObjectExtension\Page\SymfonyPageInterface;
 
 interface PreviewPageInterface extends SymfonyPageInterface
 {
-    /** Opens a signed link, absolute or not. */
+    /** Opens a signed link in the host of the tests. */
     public function follow(string $link): void;
 
     public function getTitle(): string;

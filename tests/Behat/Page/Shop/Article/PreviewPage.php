@@ -15,13 +15,11 @@ final class PreviewPage extends SymfonyPage implements PreviewPageInterface
 
     public function follow(string $link): void
     {
-        if (str_starts_with($link, '/')) {
-            /** @var string $baseUrl */
-            $baseUrl = $this->getParameter('base_url');
-            $link = rtrim($baseUrl, '/') . $link;
-        }
+        /** @var string $baseUrl */
+        $baseUrl = $this->getParameter('base_url');
 
-        $this->getDriver()->visit($link);
+        // The host of the channel of the tests does not exist, so a real browser cannot go to it.
+        $this->getDriver()->visit(rtrim($baseUrl, '/') . preg_replace('#^https?://[^/]+#', '', $link));
     }
 
     public function getTitle(): string
