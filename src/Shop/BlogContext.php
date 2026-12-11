@@ -41,6 +41,11 @@ final class BlogContext
         return $this->clock->now();
     }
 
+    public function isEnabled(): bool
+    {
+        return $this->configurationProvider->getConfiguration($this->getChannel())->isEnabled();
+    }
+
     /** The settings of the blog in the channel; a 404 when the blog is off there. */
     public function getConfiguration(): BlogChannelConfigurationInterface
     {

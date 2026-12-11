@@ -41,6 +41,19 @@ final class ReadingArticlesContext implements Context
         $this->iTryToReadTheArticle($article);
     }
 
+    #[When('I try to read the article at :slug')]
+    public function iTryToReadTheArticleAt(string $slug): void
+    {
+        $this->showPage->tryToOpen(['_locale' => 'en_US', 'slug' => $slug]);
+    }
+
+    #[Then('I should be reading :title at :slug')]
+    public function iShouldBeReadingAt(string $title, string $slug): void
+    {
+        $this->showPage->verify(['_locale' => 'en_US', 'slug' => $slug]);
+        Assert::same($this->showPage->getTitle(), $title);
+    }
+
     #[Then('I should not find it')]
     public function iShouldNotFindIt(): void
     {

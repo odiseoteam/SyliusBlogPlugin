@@ -24,6 +24,21 @@ The pages that list articles have a sidebar with the description of the blog, th
 written in the language, the tags some article shows and the months with articles. The article page is one
 column, for reading.
 
+## Addresses
+
+When the slug of an article changes, its old address redirects to the new one (301), in each language. That
+holds for any change of slug, from the form, from [restoring a version](articles.md#history) or from code, once
+the publication date of the article has come: the address of a draft was never public. An address leads to
+the article readers see there, if any; only then to one that had it before. Old addresses of an article
+readers no longer see are a 404. Categories, tags and authors don't keep their old addresses.
+
+Switching the language of the store keeps the reader in the page: the article, category or tag at its slug in
+the new language, or the index of the blog when it isn't written in it. Authors, months and the index are in
+every language. It comes from a decorator of Sylius' `sylius_shop.locale_switcher` that looks at the page the
+reader comes from (`Referer`); without it, or outside the blog, the store decides, as always.
+
+In code, `odiseo_blog.shop.alternate_url_resolver` gives the address of a page of the blog in another language.
+
 ## Changing the pages
 
 The pages are drawn with Twig hooks and Bootstrap, like the pages of Sylius:

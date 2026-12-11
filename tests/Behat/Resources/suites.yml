@@ -9,4 +9,6 @@ imports:
     - suites/ui/previewing_articles.yaml
     - suites/ui/publishing_articles.yaml
     - suites/ui/reading_articles.yaml
+    - suites/ui/redirecting_articles.yaml
     - suites/ui/searching_the_blog.yaml
+    - suites/ui/switching_languages.yaml

@@ -35,6 +35,7 @@
             <argument type="service" id="sylius.uploader.image" />
             <argument type="service" id="behat.mink.parameters" />
             <argument type="service" id="clock" />
+            <argument type="service" id="odiseo_blog.factory.article_translation" />
             <tag name="fob.context_service" />
         </service>
 
@@ -53,6 +54,7 @@
             <argument type="service" id="odiseo_blog.factory.article_tag" />
             <argument type="service" id="odiseo_blog.manager.article_tag" />
             <argument type="service" id="sylius.generator.slug" />
+            <argument type="service" id="odiseo_blog.factory.article_tag_translation" />
             <tag name="fob.context_service" />
         </service>
 
@@ -68,6 +70,7 @@
             <argument type="service" id="sylius.generator.slug" />
             <argument type="service" id="sylius.uploader.image" />
             <argument type="service" id="behat.mink.parameters" />
+            <argument type="service" id="odiseo_blog.factory.article_category_translation" />
             <tag name="fob.context_service" />
         </service>
 
@@ -85,6 +88,17 @@
         <service id="odiseo_blog.behat.context.ui.shop.reading_articles" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Shop\ReadingArticlesContext">
             <argument type="service" id="odiseo_blog.behat.page.shop.article.show" />
             <argument type="service" id="sylius.behat.channel_context_setter" />
+            <tag name="fob.context_service" />
+        </service>
+
+        <service id="odiseo_blog.behat.context.ui.shop.switching_languages" class="Tests\Odiseo\SyliusBlogPlugin\Behat\Context\Ui\Shop\SwitchingLanguagesContext">
+            <argument type="service" id="odiseo_blog.behat.page.shop.store" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.article.show" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.index" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.category" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.tag" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.author" />
+            <argument type="service" id="odiseo_blog.behat.page.shop.blog.archive" />
             <tag name="fob.context_service" />
         </service>
 
