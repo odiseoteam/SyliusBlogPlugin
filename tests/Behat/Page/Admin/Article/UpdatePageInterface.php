@@ -18,4 +18,12 @@ interface UpdatePageInterface extends BaseUpdatePageInterface, ArticleFormInterf
     public function hasMessage(string $text): bool;
 
     public function duplicate(): void;
+
+    /** Whether the page offers to preview the article or to share its preview. */
+    public function canPreview(): bool;
+
+    public function preview(): void;
+
+    /** Opens the dialog, picks how long the link lasts and returns it. */
+    public function sharePreview(int $days): string;
 }

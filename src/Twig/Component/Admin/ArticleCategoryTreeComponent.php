@@ -47,6 +47,7 @@ final class ArticleCategoryTreeComponent
 
         // Deepest first, so each category's children are built before it.
         $tree = [];
+        /** @var array<int, list<array{id: int, name: string, enabled: true, children: list<mixed>}>> $children */
         $children = [];
         foreach ($this->categoryRepository->findAllForTree($localeCode, $fallbackLocaleCode) as $category) {
             $node = [

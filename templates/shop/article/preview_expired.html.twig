@@ -1,0 +1,11 @@
+{% extends '@SyliusShop/shared/layout/base.html.twig' %}
+
+{% block title %}{{ 'odiseo_blog.ui.preview_expired'|trans }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+    <div class="container my-5 py-5 text-center" {{ sylius_test_html_attribute('preview-expired') }}>
+        <h1>{{ 'odiseo_blog.ui.preview_expired'|trans }}</h1>
+        <p class="fs-5 text-body-secondary mb-4">{{ 'odiseo_blog.ui.preview_expired_help'|trans }}</p>
+        <a class="btn btn-primary" href="{{ path('odiseo_blog_shop_article_index') }}">{{ 'odiseo_blog.ui.see_all_articles'|trans }}</a>
+    </div>
+{% endblock %}

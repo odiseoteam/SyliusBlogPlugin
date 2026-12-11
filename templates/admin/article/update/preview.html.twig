@@ -1,0 +1,33 @@
+{# Opens the article, as saved, in the shop. With more than one place to see it, it asks which, as "View in store" does. #}
+{% set article = hookable_metadata.context.resource %}
+{% set targets = odiseo_blog_article_preview_targets(article) %}
+
+{% macro url(article, target) %}{{ path('odiseo_blog_admin_article_preview', {id: article.id, channelCode: target.channel.code, localeCode: target.locale}) }}{% endmacro %}
+
+{% if targets|length > 1 %}
+    <div class="dropdown">
+        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            {{ ux_icon('tabler:eye') }}
+            {{ 'odiseo_blog.ui.preview'|trans }}
+        </button>
+        <div class="dropdown-menu">
+            {% for target in targets %}
+                <a class="dropdown-item" href="{{ _self.url(article, target) }}" target="_blank" {{ sylius_test_html_attribute('preview') }}>
+                    {{ target.channel.name }} · {{ target.locale|sylius_locale_name }}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+{% elseif targets|length == 1 %}
+    <a class="btn" href="{{ _self.url(article, targets|first) }}" target="_blank" {{ sylius_test_html_attribute('preview') }}>
+        {{ ux_icon('tabler:eye') }}
+        {{ 'odiseo_blog.ui.preview'|trans }}
+    </a>
+{% elseif article.state != 'archived' %}
+    <span title="{{ 'odiseo_blog.ui.preview_unavailable'|trans }}">
+        <a class="btn disabled" aria-disabled="true" {{ sylius_test_html_attribute('preview') }}>
+            {{ ux_icon('tabler:eye') }}
+            {{ 'odiseo_blog.ui.preview'|trans }}
+        </a>
+    </span>
+{% endif %}

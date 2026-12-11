@@ -10,6 +10,13 @@
                 "autoimport": {
                     "@odiseoteam/sylius-blog-plugin/styles/editor.css": true
                 }
+            },
+            "share-preview": {
+                "main": "controllers/share_preview_controller.js",
+                "name": "odiseo-blog-share-preview",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true
             }
         }
     },

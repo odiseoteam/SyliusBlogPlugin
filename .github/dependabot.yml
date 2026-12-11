@@ -6,7 +6,7 @@ updates:
           interval: weekly
       open-pull-requests-limit: 10
       ignore:
-          # The plugin supports Symfony 6.4 and 7.4.
+          # The plugin supports Symfony 7.4.
           - dependency-name: "symfony/*"
             versions: [">=8.0"]
     # The editor, as an application installs it.

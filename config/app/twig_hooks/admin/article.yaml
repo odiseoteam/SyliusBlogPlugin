@@ -121,8 +121,11 @@ sylius_twig_hooks:
                 template: '@OdiseoSyliusBlogPlugin/admin/article/update/title.html.twig'
                 priority: 100
 
-        # History and Actions, then Back, the transition of the state and Update.
+        # Preview, History and Actions, then Back, the transition of the state and Update.
         'odiseo_blog.admin.article.update.content.header.title_block.actions':
+            preview:
+                template: '@OdiseoSyliusBlogPlugin/admin/article/update/preview.html.twig'
+                priority: 350
             history:
                 template: '@OdiseoSyliusBlogPlugin/admin/article/update/history.html.twig'
                 priority: 300

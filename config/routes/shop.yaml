@@ -39,6 +39,15 @@ odiseo_blog_shop_archive:
     defaults:
         _controller: odiseo_blog.controller.shop.blog::archiveAction
 
+# Only with a signed link.
+odiseo_blog_shop_article_preview:
+    path: /preview/{code}
+    methods: [GET]
+    requirements:
+        code: '[^/]+'
+    defaults:
+        _controller: odiseo_blog.controller.shop.preview_article
+
 odiseo_blog_shop_article_show:
     path: /{slug}
     methods: [GET]

@@ -1,0 +1,11 @@
+{# Says the page is a preview, and until when its link works. #}
+{% set preview = hookable_metadata.context.preview ?? null %}
+
+{% if preview is not null %}
+    <div class="container mt-4">
+        <div class="alert alert-warning mx-auto mb-0" style="max-width: 46rem" role="status" {{ sylius_test_html_attribute('article-preview') }}>
+            <strong>{{ 'odiseo_blog.ui.preview'|trans }}</strong> ·
+            {{ 'odiseo_blog.ui.preview_notice'|trans({'%date%': preview.expires_at|format_datetime('long', 'short') ~ ' ' ~ preview.expires_at|date('T')}) }}
+        </div>
+    </div>
+{% endif %}

@@ -51,3 +51,15 @@ odiseo_sylius_blog:
     history:
         max_versions: 50   # saving one more deletes the oldest; at least 1
 ```
+
+## Preview
+
+How many days the link to the [preview](articles.md#preview) of an article can be shared for:
+
+```yaml
+# config/packages/odiseo_sylius_blog.yaml
+odiseo_sylius_blog:
+    preview:
+        share_days: [1, 7, 30]
+        default_share_days: 7   # the one picked at first
+```

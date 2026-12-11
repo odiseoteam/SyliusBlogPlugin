@@ -6,6 +6,7 @@ imports:
     - suites/ui/managing_blog_configuration.yaml
     - suites/ui/managing_categories.yaml
     - suites/ui/managing_tags.yaml
+    - suites/ui/previewing_articles.yaml
     - suites/ui/publishing_articles.yaml
     - suites/ui/reading_articles.yaml
     - suites/ui/searching_the_blog.yaml

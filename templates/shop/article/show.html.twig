@@ -3,5 +3,5 @@
 {% block title %}{{ article.title }} | {{ parent() }}{% endblock %}
 
 {% block content %}
-    {% hook 'odiseo_blog.shop.article.show' with { article, blog } %}
+    {% hook 'odiseo_blog.shop.article.show' with { article, blog, preview: preview ?? null } %}
 {% endblock %}

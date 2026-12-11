@@ -12,6 +12,13 @@
                 "webpackMode": "lazy",
                 "fetch": "lazy",
                 "enabled": true
+            },
+            "share-preview": {
+                "main": "controllers/share_preview_controller.js",
+                "name": "odiseo-blog-share-preview",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true
             }
         }
     },
