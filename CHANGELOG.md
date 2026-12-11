@@ -34,7 +34,7 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 
 ### Changed
 
-- Requires PHP 8.2+, Sylius 2.0+, Symfony 6.4 or 7.4 and `symfony/html-sanitizer`.
+- Requires PHP 8.2+, Sylius 2.0+, Symfony 7.4 and `symfony/html-sanitizer`.
 
 ### Removed
 
