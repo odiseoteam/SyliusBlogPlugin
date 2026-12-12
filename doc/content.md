@@ -86,6 +86,12 @@ are loaded together before it is drawn, with what their card shows (translations
 in three queries. Measured on the test application, an article of about 2,000 words takes 2 ms to draw; with
 10 products, 18 ms and 36 queries (the card of the shop still makes a few of its own).
 
+Products and grids are drawn with the product card of the shop (`sylius_shop:product:card`), the one of the taxon
+pages and the home page, so they show what the store shows there: a card changed through its Twig hooks
+(`sylius_shop.shared.product.card`), with an add to cart button for instance, or an overridden template, changes
+in the articles too. A store that lists its products with a template of its own sets it in
+`content.product_card_template`.
+
 `ProductFinderInterface` (`odiseo_blog.content.product_finder`) looks the products and taxons up; replace it to
 find them another way. `ProductPriceInterface` (`odiseo_blog.content.product_price`) gives the price written in
 Markdown. A node of your own can load what it needs in the same way by implementing
@@ -108,6 +114,7 @@ odiseo_sylius_blog:
         max_depth: 20       # up to 100
         iframe_hosts: [www.youtube-nocookie.com, player.vimeo.com]
         words_per_minute: 200   # reading speed, see below
+        product_card_template: '@SyliusShop/product/common/card.html.twig'   # see Products
         media:
             prune_after_days: 7   # uploads younger than this are never pruned
 ```

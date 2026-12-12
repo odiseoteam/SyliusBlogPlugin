@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Odiseo\SyliusBlogPlugin\DependencyInjection;
 
+use Odiseo\SyliusBlogPlugin\Content\Nodes\ProductNode;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -35,6 +36,11 @@ final class Configuration implements ConfigurationInterface
                             ->defaultValue(['www.youtube-nocookie.com', 'player.vimeo.com'])
                         ->end()
                         ->integerNode('words_per_minute')->info('Reading speed used for the reading time.')->defaultValue(200)->min(1)->end()
+                        ->scalarNode('product_card_template')
+                            ->info('Template of the product card of the shop, for the products and grids of the content.')
+                            ->defaultValue(ProductNode::CARD_TEMPLATE)
+                            ->cannotBeEmpty()
+                        ->end()
                         ->arrayNode('media')
                             ->info('Files uploaded from the editor.')
                             ->addDefaultsIfNotSet()
