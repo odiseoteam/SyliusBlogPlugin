@@ -1,0 +1,21 @@
+{# Read from the form, so it follows the content and channels as they were last sent. #}
+{% set form = hookable_metadata.context.form %}
+{% set locale = hookable_metadata.context.locale %}
+{% set article = form.parent.parent.vars.data %}
+{% set unavailable = odiseo_blog_unavailable_catalog(form.content.vars.value, article.channels ?? []) %}
+
+{% if unavailable is not empty %}
+    <div class="col-12">
+        <div class="alert alert-warning mb-0" role="alert" {{ sylius_test_html_attribute('unavailable-catalog', locale) }}>
+            <div class="fw-semibold mb-1">{{ 'odiseo_blog.ui.unavailable_catalog'|trans }}</div>
+            <ul class="mb-0 ps-3">
+                {% for item in unavailable %}
+                    <li>
+                        {{ item.name }} <span class="text-secondary">({{ item.code }})</span>:
+                        {{ ('odiseo_blog.ui.unavailable_catalog_' ~ item.kind ~ '_' ~ item.problem)|trans({'%channels%': item.channels|join(', ')}) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endif %}

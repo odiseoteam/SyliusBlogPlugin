@@ -18,8 +18,9 @@ function mount(value) {
         <div data-controller="odiseo-blog-editor"
              data-odiseo-blog-editor-words-per-minute-value="2"
              data-odiseo-blog-editor-stats-value="${STATS}"
-             data-odiseo-blog-editor-labels-value='{"invalidLink":"Bad link","invalidVideo":"Bad video","invalidProduct":"Bad product","invalidImage":"Bad image","invalidGallery":"No images","missingAlt":"No alt","uploading":"Uploading","uploadFailed":"Upload failed","remove":"Remove","alt":"Alt"}'
+             data-odiseo-blog-editor-labels-value='{"invalidLink":"Bad link","invalidVideo":"Bad video","invalidProduct":"Bad product","invalidTaxon":"Bad taxon","invalidCtaText":"Bad text","invalidImage":"Bad image","invalidGallery":"No images","missingAlt":"No alt","uploading":"Uploading","uploadFailed":"Upload failed","remove":"Remove","alt":"Alt"}'
              data-odiseo-blog-editor-product-search-url-value="/admin/blog/products/search"
+             data-odiseo-blog-editor-taxon-search-url-value="/admin/blog/taxons/search"
              data-odiseo-blog-editor-media-upload-url-value="/admin/blog/media"
              data-odiseo-blog-editor-media-token-value="token"
              data-odiseo-blog-editor-media-urls-value='{"placeholder":"__PATH__","image":"/media/cache/resolve/odiseo_blog_content_640/__PATH__","thumbnail":"/media/cache/resolve/odiseo_blog_admin_thumbnail/__PATH__"}'>
@@ -30,6 +31,8 @@ function mount(value) {
                 <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="link">Link</button>
                 <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="video">Video</button>
                 <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="product">Product</button>
+                <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="productGrid">Grid</button>
+                <button type="button" data-action="odiseo-blog-editor#open" data-odiseo-blog-editor-dialog-param="cta">CTA</button>
                 <button type="button" data-action="odiseo-blog-editor#align" data-odiseo-blog-editor-align-param="left">Left</button>
                 <button type="button" data-action="odiseo-blog-editor#align" data-odiseo-blog-editor-align-param="center">Center</button>
                 <button type="button" data-action="odiseo-blog-editor#align" data-odiseo-blog-editor-align-param="right">Right</button>
@@ -64,6 +67,21 @@ function mount(value) {
                 </div>
                 <div data-odiseo-blog-editor-target="pane" data-dialog="product" data-title="Product">
                     <select data-odiseo-blog-editor-target="product"></select>
+                </div>
+                <div data-odiseo-blog-editor-target="pane" data-dialog="productGrid" data-title="Grid">
+                    <select data-odiseo-blog-editor-target="gridSource" data-action="odiseo-blog-editor#showGridSource"><option value="products">P</option><option value="taxon">T</option></select>
+                    <div data-odiseo-blog-editor-target="gridField" data-grid-source="products"><select multiple data-odiseo-blog-editor-target="gridProducts"></select></div>
+                    <div data-odiseo-blog-editor-target="gridField" data-grid-source="taxon"><select data-odiseo-blog-editor-target="gridTaxon"></select></div>
+                    <div data-odiseo-blog-editor-target="gridField" data-grid-source="taxon"><input type="number" data-odiseo-blog-editor-target="gridLimit"></div>
+                    <select data-odiseo-blog-editor-target="gridLayout"><option value="grid">G</option><option value="carousel">C</option></select>
+                </div>
+                <div data-odiseo-blog-editor-target="pane" data-dialog="cta" data-title="CTA">
+                    <input data-odiseo-blog-editor-target="ctaText">
+                    <select data-odiseo-blog-editor-target="ctaTarget" data-action="odiseo-blog-editor#showCtaTarget"><option value="url">U</option><option value="product">P</option><option value="taxon">T</option></select>
+                    <div data-odiseo-blog-editor-target="ctaField" data-cta-target="url"><input data-odiseo-blog-editor-target="ctaHref"></div>
+                    <div data-odiseo-blog-editor-target="ctaField" data-cta-target="product"><select data-odiseo-blog-editor-target="ctaProduct"></select></div>
+                    <div data-odiseo-blog-editor-target="ctaField" data-cta-target="taxon"><select data-odiseo-blog-editor-target="ctaTaxon"></select></div>
+                    <select data-odiseo-blog-editor-target="ctaStyle"><option value="primary">1</option><option value="secondary">2</option><option value="link">3</option></select>
                 </div>
                 <div data-odiseo-blog-editor-target="pane" data-dialog="image" data-title="Image">
                     <img data-odiseo-blog-editor-target="imagePreview" hidden>
@@ -291,6 +309,113 @@ describe('products', () => {
         click('[data-odiseo-blog-editor-dialog-param="product"]');
 
         await vi.waitFor(() => expect(controller.productSelect.getValue()).toBe('MUG'));
+    });
+});
+
+const MUGS = { code: 'MUGS', name: 'Kitchen / Mugs', image: null };
+const POT = { code: 'POT', name: 'Tea pot', image: null };
+
+/** Picks the options in a Tom Select of the dialog, as if they were searched. */
+function pick(select, ...items) {
+    items.forEach((item) => select.addOption(item));
+    select.setValue(items.map((item) => item.code));
+}
+
+function change(target, value) {
+    $(target).value = value;
+    $(target).dispatchEvent(new Event('change'));
+}
+
+describe('product grids', () => {
+    it('show the products chosen, in their order', async () => {
+        const controller = await start();
+        click('[data-odiseo-blog-editor-dialog-param="productGrid"]');
+
+        click('#apply');
+        expect($('modalError').textContent).toBe('Bad product');
+
+        pick(controller.gridProductsSelect, POT, MUG);
+        $('gridLayout').value = 'carousel';
+        click('#apply');
+
+        expect(saved().content).toEqual([{ type: 'productGrid', attrs: { codes: ['POT', 'MUG'], taxon: null, limit: 4, layout: 'carousel' } }]);
+    });
+
+    it('show the first products of a taxon', async () => {
+        const controller = await start();
+        click('[data-odiseo-blog-editor-dialog-param="productGrid"]');
+        change('gridSource', 'taxon');
+
+        expect(document.querySelector('[data-grid-source="products"]').hidden).toBe(true);
+        click('#apply');
+        expect($('modalError').textContent).toBe('Bad taxon');
+
+        pick(controller.gridTaxonSelect, MUGS);
+        $('gridLimit').value = '40';
+        click('#apply');
+
+        expect(saved().content).toEqual([{ type: 'productGrid', attrs: { codes: [], taxon: 'MUGS', limit: 12, layout: 'grid' } }]);
+    });
+
+    it('are edited from their block', async () => {
+        window.fetch = vi.fn(async () => ({ ok: true, json: async () => [MUGS] }));
+        const controller = await start('{"type":"doc","content":[{"type":"productGrid","attrs":{"codes":[],"taxon":"MUGS","limit":3,"layout":"grid"}}]}');
+        await vi.waitFor(() => expect($('surface').textContent).toContain('Kitchen / Mugs'));
+        controller.editor.commands.setNodeSelection(0);
+        click('[data-odiseo-blog-editor-dialog-param="productGrid"]');
+
+        expect($('gridSource').value).toBe('taxon');
+        expect($('gridLimit').value).toBe('3');
+        await vi.waitFor(() => expect(controller.gridTaxonSelect.getValue()).toBe('MUGS'));
+    });
+});
+
+describe('calls to action', () => {
+    it('lead to an address', async () => {
+        await start();
+        click('[data-odiseo-blog-editor-dialog-param="cta"]');
+
+        click('#apply');
+        expect($('modalError').textContent).toBe('Bad text');
+
+        $('ctaText').value = ' Read the guide ';
+        $('ctaHref').value = 'javascript:alert(1)';
+        click('#apply');
+        expect($('modalError').textContent).toBe('Bad link');
+
+        $('ctaHref').value = '/guide';
+        $('ctaStyle').value = 'link';
+        click('#apply');
+
+        expect(saved().content).toEqual([{ type: 'cta', attrs: { text: 'Read the guide', target: 'url', href: '/guide', code: null, style: 'link' } }]);
+    });
+
+    it('lead to a product or a taxon', async () => {
+        const controller = await start();
+        click('[data-odiseo-blog-editor-dialog-param="cta"]');
+        $('ctaText').value = 'Get your mug';
+        change('ctaTarget', 'product');
+        $('ctaTarget').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect($('modalError').textContent).toBe('');
+
+        expect(document.querySelector('[data-cta-target="url"]').hidden).toBe(true);
+        click('#apply');
+        expect($('modalError').textContent).toBe('Bad product');
+
+        pick(controller.ctaProductSelect, MUG);
+        click('#apply');
+
+        expect(saved().content).toEqual([{ type: 'cta', attrs: { text: 'Get your mug', target: 'product', href: null, code: 'MUG', style: 'primary' } }]);
+        await vi.waitFor(() => expect($('surface').textContent).toContain('Coffee mug · MUG'));
+
+        controller.editor.commands.setNodeSelection(0);
+        click('[data-odiseo-blog-editor-dialog-param="cta"]');
+        expect($('ctaTarget').value).toBe('product');
+        change('ctaTarget', 'taxon');
+        pick(controller.ctaTaxonSelect, MUGS);
+        click('#apply');
+
+        expect(saved().content).toEqual([{ type: 'cta', attrs: { text: 'Get your mug', target: 'taxon', href: null, code: 'MUGS', style: 'primary' } }]);
     });
 });
 

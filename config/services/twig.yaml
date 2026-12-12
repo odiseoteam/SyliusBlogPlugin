@@ -24,6 +24,10 @@ services:
         class: Odiseo\SyliusBlogPlugin\Twig\ContentExtension
         tags: ['twig.extension']
 
+    odiseo_blog.twig.extension.catalog:
+        class: Odiseo\SyliusBlogPlugin\Twig\CatalogExtension
+        tags: ['twig.extension']
+
     odiseo_blog.twig.runtime.content:
         class: Odiseo\SyliusBlogPlugin\Twig\ContentRuntime
         arguments:

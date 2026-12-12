@@ -100,4 +100,12 @@ sylius_twig_hooks:
             product:
                 template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
                 configuration: { label: 'odiseo_blog.ui.editor.product', icon: 'shopping-bag', dialog: 'product', requires: 'product_search_url' }
+                priority: 300
+            product_grid:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.product_grid', icon: 'layout-grid', dialog: 'productGrid', requires: 'product_search_url' }
+                priority: 200
+            cta:
+                template: '@OdiseoSyliusBlogPlugin/admin/form/content_editor/block.html.twig'
+                configuration: { label: 'odiseo_blog.ui.editor.cta', icon: 'click', dialog: 'cta', keywords: 'odiseo_blog.ui.editor.cta_keywords' }
                 priority: 100

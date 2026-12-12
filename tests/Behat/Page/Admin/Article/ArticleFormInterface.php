@@ -32,6 +32,11 @@ interface ArticleFormInterface
 
     public function addProductToContent(string $name, string $localeCode): void;
 
+    /** @param list<string> $names */
+    public function addProductGridToContent(array $names, string $localeCode): void;
+
+    public function addCallToActionToContent(string $text, string $productName, string $localeCode): void;
+
     public function addImageToContent(string $file, string $alt, string $localeCode): void;
 
     /** @param list<string> $files */
@@ -56,6 +61,9 @@ interface ArticleFormInterface
     public function attachImage(string $path): void;
 
     public function describeImage(string $alt, string $localeCode): void;
+
+    /** What the content in the locale shows of the catalog that the store does not show. */
+    public function getCatalogWarning(string $localeCode): string;
 
     public function hasMissingAltWarning(): bool;
 

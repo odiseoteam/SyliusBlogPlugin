@@ -8,6 +8,7 @@ default:
                 - sylius.behat.context.transform.channel
                 - sylius.behat.context.transform.lexical
                 - sylius.behat.context.transform.product
+                - sylius.behat.context.transform.taxon
                 - sylius.behat.context.transform.shared_storage
                 - odiseo_blog.behat.context.transform.article
                 - odiseo_blog.behat.context.transform.article_category
@@ -17,6 +18,8 @@ default:
                 - sylius.behat.context.setup.calendar
                 - sylius.behat.context.setup.channel
                 - sylius.behat.context.setup.product
+                - sylius.behat.context.setup.product_taxon
+                - sylius.behat.context.setup.taxonomy
                 - odiseo_blog.behat.context.setup.article
                 - odiseo_blog.behat.context.setup.article_category
                 - odiseo_blog.behat.context.setup.article_tag

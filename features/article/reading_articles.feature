@@ -131,3 +131,58 @@ Feature: Reading articles
     Scenario: Not seeing the latest articles when there is no other
         When I read the "Brewing guide" article
         Then I should not see the latest articles
+
+    @ui
+    Scenario: Seeing a grid of products inside an article
+        Given the store has a product "Tea cup"
+        And the store has a product "Teapot"
+        And the "Brewing guide" article shows the products "Teapot", "Coffee mug" and "Tea cup"
+        When I read the "Brewing guide" article
+        Then I should see a grid of the products "Teapot", "Coffee mug" and "Tea cup" in it
+
+    @ui
+    Scenario: Not seeing the products of a grid that are no longer sold
+        Given the store has a product "Tea cup"
+        And the "Brewing guide" article shows the products "Coffee mug" and "Tea cup"
+        And the product "Tea cup" has been disabled
+        When I read the "Brewing guide" article
+        Then I should see a grid of the product "Coffee mug" in it
+
+    @ui
+    Scenario: Seeing the products of a taxon inside an article
+        Given the store classifies its products as "Mugs" and "Teapots"
+        And the product "Coffee mug" belongs to taxon "Mugs"
+        And the store has a product "Teapot"
+        And the product "Teapot" belongs to taxon "Teapots"
+        And the "Brewing guide" article shows 4 products of the "Mugs" taxon
+        When I read the "Brewing guide" article
+        Then I should see a grid of the product "Coffee mug" in it
+
+    @ui
+    Scenario: Seeing products in a carousel
+        Given the store has a product "Tea cup"
+        And the "Brewing guide" article shows the products "Coffee mug" and "Tea cup" in a carousel
+        When I read the "Brewing guide" article
+        Then I should see a carousel of the products "Coffee mug" and "Tea cup" in it
+
+    @ui
+    Scenario: Following a call to action to a product
+        Given the "Brewing guide" article invites to "Get your mug" at the product "Coffee mug"
+        When I read the "Brewing guide" article
+        Then I should see the button "Get your mug" leading to the product "Coffee mug"
+
+    @ui
+    Scenario: Not seeing a call to action to a product that is no longer sold
+        Given the "Brewing guide" article invites to "Get your mug" at the product "Coffee mug"
+        And the product "Coffee mug" has been disabled
+        When I read the "Brewing guide" article
+        Then I should not see the button "Get your mug"
+
+    @ui
+    Scenario: Following a call to action to a taxon or to an address
+        Given the store classifies its products as "Mugs"
+        And the "Brewing guide" article invites to "Shop mugs" at the taxon "Mugs"
+        And the "Brewing guide" article invites to "Read the guide" at "https://example.com/guide"
+        When I read the "Brewing guide" article
+        Then I should see the button "Shop mugs" leading to the taxon "Mugs"
+        And I should see the button "Read the guide" leading to "https://example.com/guide"

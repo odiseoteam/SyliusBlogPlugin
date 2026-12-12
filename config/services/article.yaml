@@ -62,6 +62,13 @@ services:
             - '@liip_imagine.cache.manager'
             - '%sylius.model.product.class%'
 
+    odiseo_blog.controller.admin.taxon_search:
+        class: Odiseo\SyliusBlogPlugin\Controller\Admin\TaxonSearchAction
+        public: true
+        arguments:
+            - '@doctrine.orm.entity_manager'
+            - '%sylius.model.taxon.class%'
+
     odiseo_blog.controller.admin.remove_article_image:
         class: Odiseo\SyliusBlogPlugin\Controller\Admin\RemoveImageAction
         public: true

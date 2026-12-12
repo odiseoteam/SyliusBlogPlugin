@@ -7,11 +7,14 @@ namespace Tests\Odiseo\SyliusBlogPlugin\Unit\Content;
 use Odiseo\SyliusBlogPlugin\Content\Document\DocumentParser;
 use Odiseo\SyliusBlogPlugin\Content\Nodes\ParagraphNode;
 use Odiseo\SyliusBlogPlugin\Content\Nodes\ProductNode;
+use Odiseo\SyliusBlogPlugin\Content\Product\CatalogLinks;
 use Odiseo\SyliusBlogPlugin\Content\Product\ProductFinderInterface;
+use Odiseo\SyliusBlogPlugin\Content\Product\ProductPriceInterface;
 use Odiseo\SyliusBlogPlugin\Content\Registry\ContentRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[CoversClass(ProductNode::class)]
@@ -33,8 +36,18 @@ final class ProductNodeTest extends TestCase
             {
                 $this->preloaded[] = $codes;
             }
+
+            public function inTaxon(string $taxonCode, int $limit): array
+            {
+                return [];
+            }
+
+            public function findTaxon(string $code): ?TaxonInterface
+            {
+                return null;
+            }
         };
-        $registry = new ContentRegistry([new ParagraphNode(), new ProductNode($finder, $this->createStub(UrlGeneratorInterface::class))], []);
+        $registry = new ContentRegistry([new ParagraphNode(), new ProductNode($finder, new CatalogLinks($this->createStub(UrlGeneratorInterface::class), $this->createStub(ProductPriceInterface::class)))], []);
 
         $registry->preload((new DocumentParser())->parse(json_encode(['type' => 'doc', 'content' => [
             ['type' => 'product', 'attrs' => ['code' => 'MUG']],

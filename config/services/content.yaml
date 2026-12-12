@@ -59,7 +59,21 @@ services:
         class: Odiseo\SyliusBlogPlugin\Content\Nodes\ProductNode
         arguments:
             - '@odiseo_blog.content.product_finder'
-            - '@router'
+            - '@odiseo_blog.content.catalog_links'
+        tags: ['odiseo_blog.content_node']
+
+    odiseo_blog.content.node.product_grid:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\ProductGridNode
+        arguments:
+            - '@odiseo_blog.content.product_finder'
+            - '@odiseo_blog.content.catalog_links'
+        tags: ['odiseo_blog.content_node']
+
+    odiseo_blog.content.node.cta:
+        class: Odiseo\SyliusBlogPlugin\Content\Nodes\CtaNode
+        arguments:
+            - '@odiseo_blog.content.product_finder'
+            - '@odiseo_blog.content.catalog_links'
         tags: ['odiseo_blog.content_node']
 
     odiseo_blog.content.product_finder:
@@ -68,7 +82,38 @@ services:
             - '@doctrine.orm.entity_manager'
             - '@sylius.context.channel'
             - '%sylius.model.product.class%'
+            - '%sylius.model.taxon.class%'
         tags: [{ name: kernel.reset, method: reset }]
+
+    Odiseo\SyliusBlogPlugin\Content\Product\ProductFinderInterface:
+        alias: odiseo_blog.content.product_finder
+
+    odiseo_blog.content.product_price:
+        class: Odiseo\SyliusBlogPlugin\Content\Product\ChannelProductPrice
+        arguments:
+            - '@sylius.context.channel'
+            - '@sylius.context.locale'
+            - '@sylius.resolver.product_variant'
+            - '@sylius.formatter.money'
+
+    Odiseo\SyliusBlogPlugin\Content\Product\ProductPriceInterface:
+        alias: odiseo_blog.content.product_price
+
+    odiseo_blog.content.catalog_availability:
+        class: Odiseo\SyliusBlogPlugin\Content\Product\CatalogAvailability
+        arguments:
+            - '@odiseo_blog.content.parser'
+            - '@odiseo_blog.content.extractor.embedded_products'
+            - '@doctrine.orm.entity_manager'
+            - '%sylius.model.product.class%'
+            - '%sylius.model.taxon.class%'
+        tags: ['twig.runtime']
+
+    odiseo_blog.content.catalog_links:
+        class: Odiseo\SyliusBlogPlugin\Content\Product\CatalogLinks
+        arguments:
+            - '@router'
+            - '@odiseo_blog.content.product_price'
 
     odiseo_blog.content.node.image:
         class: Odiseo\SyliusBlogPlugin\Content\Nodes\ImageNode

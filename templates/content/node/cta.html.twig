@@ -1,0 +1,9 @@
+{%- if href and text -%}
+    <p class="odiseo-blog-cta my-4">
+        {%- if style == 'link' -%}
+            <a href="{{ href }}" class="link-primary fw-semibold">{{ text }}<span aria-hidden="true"> →</span></a>
+        {%- else -%}
+            <a href="{{ href }}" class="btn btn-lg btn-{{ style }}">{{ text }}</a>
+        {%- endif -%}
+    </p>
+{%- endif -%}

@@ -11,11 +11,14 @@ use Odiseo\SyliusBlogPlugin\Content\HtmlSanitizerFactory;
 use Odiseo\SyliusBlogPlugin\Content\Marks;
 use Odiseo\SyliusBlogPlugin\Content\Media\ImageUrlResolverInterface;
 use Odiseo\SyliusBlogPlugin\Content\Nodes;
+use Odiseo\SyliusBlogPlugin\Content\Product\CatalogLinks;
 use Odiseo\SyliusBlogPlugin\Content\Product\ProductFinderInterface;
+use Odiseo\SyliusBlogPlugin\Content\Product\ProductPriceInterface;
 use Odiseo\SyliusBlogPlugin\Content\Registry\ContentRegistry;
 use Odiseo\SyliusBlogPlugin\Content\Renderer\HtmlRenderer;
 use Odiseo\SyliusBlogPlugin\Content\Renderer\MarkdownRenderer;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
 use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
@@ -43,12 +46,16 @@ final class ContentPipeline
     /**
      * @param list<string> $iframeHosts
      * @param array<string, ProductInterface> $products The products of the channel, by code.
+     * @param array<string, TaxonInterface> $taxons The enabled taxons, by code, with their products in order.
      */
-    public function __construct(array $iframeHosts = ['www.youtube-nocookie.com', 'player.vimeo.com'], array $products = [])
+    public function __construct(array $iframeHosts = ['www.youtube-nocookie.com', 'player.vimeo.com'], array $products = [], array $taxons = [])
     {
-        $productFinder = new class($products) implements ProductFinderInterface {
-            /** @param array<string, ProductInterface> $products */
-            public function __construct(private readonly array $products)
+        $productFinder = new class($products, $taxons) implements ProductFinderInterface {
+            /**
+             * @param array<string, ProductInterface> $products
+             * @param array<string, TaxonInterface> $taxons
+             */
+            public function __construct(private readonly array $products, private readonly array $taxons)
             {
             }
 
@@ -60,6 +67,26 @@ final class ContentPipeline
             public function preload(array $codes): void
             {
             }
+
+            public function inTaxon(string $taxonCode, int $limit): array
+            {
+                $taxon = $this->taxons[$taxonCode] ?? null;
+                $products = array_filter($this->products, static fn (ProductInterface $product): bool => null !== $taxon && $product->hasTaxon($taxon));
+
+                return array_slice(array_values($products), 0, $limit);
+            }
+
+            public function findTaxon(string $code): ?TaxonInterface
+            {
+                return $this->taxons[$code] ?? null;
+            }
+        };
+        // Every product costs the same in the channel.
+        $price = new class() implements ProductPriceInterface {
+            public function format(ProductInterface $product): string
+            {
+                return '$12.00';
+            }
         };
         // Addresses like the ones of LiipImagine, on the host of the shop.
         $imageUrls = new class() implements ImageUrlResolverInterface {
@@ -70,6 +97,8 @@ final class ContentPipeline
         };
         $routes = new RouteCollection();
         $routes->add('sylius_shop_product_show', new Route('/products/{slug}'));
+        $routes->add('sylius_shop_product_index', new Route('/taxons/{slug}'));
+        $links = new CatalogLinks(new UrlGenerator($routes, new RequestContext(host: 'shop.example.com', scheme: 'https')), $price);
 
         $this->registry = new ContentRegistry(
             [
@@ -77,7 +106,7 @@ final class ContentPipeline
                 new Nodes\OrderedListNode(), new Nodes\ListItemNode(), new Nodes\CodeBlockNode(), new Nodes\HorizontalRuleNode(),
                 new Nodes\HardBreakNode(), new Nodes\TableNode(), new Nodes\TableRowNode(), new Nodes\TableHeaderNode(),
                 new Nodes\TableCellNode(), new Nodes\VideoNode(), new Nodes\HtmlNode(HtmlSanitizerFactory::create($iframeHosts)),
-                new Nodes\ProductNode($productFinder, new UrlGenerator($routes, new RequestContext(host: 'shop.example.com', scheme: 'https'))),
+                new Nodes\ProductNode($productFinder, $links), new Nodes\ProductGridNode($productFinder, $links), new Nodes\CtaNode($productFinder, $links),
                 new Nodes\ImageNode($imageUrls), new Nodes\GalleryNode($imageUrls), new Nodes\CalloutNode(), new Nodes\FaqNode(),
                 new Nodes\FaqItemNode(), new Nodes\FaqQuestionNode(), new Nodes\FaqAnswerNode(),
             ],
