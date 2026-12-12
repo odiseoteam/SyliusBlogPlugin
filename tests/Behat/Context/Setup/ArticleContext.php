@@ -16,8 +16,10 @@ use Odiseo\SyliusBlogPlugin\Entity\AuthorInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ContentMedia;
 use Odiseo\SyliusBlogPlugin\Repository\AuthorRepositoryInterface;
 use Sylius\Behat\Service\SharedStorageInterface;
+use Sylius\Component\Core\Formatter\StringInflector;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
 use Sylius\Component\Core\Uploader\ImageUploaderInterface;
 use Sylius\Component\Product\Generator\SlugGeneratorInterface;
 use Sylius\Resource\Factory\FactoryInterface;
@@ -213,6 +215,43 @@ final class ArticleContext implements Context
         $this->manager->flush();
     }
 
+    #[Given('the :article article shows the products :first, :second and :third')]
+    #[Given('the :article article shows the products :first and :second')]
+    public function theArticleShowsTheProducts(ArticleInterface $article, string ...$names): void
+    {
+        $this->appendToContent($article, ['type' => 'productGrid', 'attrs' => ['codes' => $this->productCodes($names)]]);
+    }
+
+    #[Given('the :article article shows the products :first and :second in a carousel')]
+    public function theArticleShowsTheProductsInACarousel(ArticleInterface $article, string ...$names): void
+    {
+        $this->appendToContent($article, ['type' => 'productGrid', 'attrs' => ['codes' => $this->productCodes($names), 'layout' => 'carousel']]);
+    }
+
+    #[Given('the :article article shows :limit products of the :taxon taxon')]
+    public function theArticleShowsProductsOfTheTaxon(ArticleInterface $article, int $limit, TaxonInterface $taxon): void
+    {
+        $this->appendToContent($article, ['type' => 'productGrid', 'attrs' => ['taxon' => $taxon->getCode(), 'limit' => $limit]]);
+    }
+
+    #[Given('the :article article invites to :text at the product :product')]
+    public function theArticleInvitesToAtTheProduct(ArticleInterface $article, string $text, ProductInterface $product): void
+    {
+        $this->appendToContent($article, ['type' => 'cta', 'attrs' => ['text' => $text, 'target' => 'product', 'code' => $product->getCode()]]);
+    }
+
+    #[Given('the :article article invites to :text at the taxon :taxon')]
+    public function theArticleInvitesToAtTheTaxon(ArticleInterface $article, string $text, TaxonInterface $taxon): void
+    {
+        $this->appendToContent($article, ['type' => 'cta', 'attrs' => ['text' => $text, 'target' => 'taxon', 'code' => $taxon->getCode()]]);
+    }
+
+    #[Given('/^the ("[^"]+" article) invites to "([^"]+)" at "(https?:[^"]+)"$/')]
+    public function theArticleInvitesToAt(ArticleInterface $article, string $text, string $href): void
+    {
+        $this->appendToContent($article, ['type' => 'cta', 'attrs' => ['text' => $text, 'target' => 'url', 'href' => $href]]);
+    }
+
     #[Given('the :article article shows the image :file described as :alt')]
     public function theArticleShowsTheImageDescribedAs(ArticleInterface $article, string $file, string $alt): void
     {
@@ -285,6 +324,18 @@ final class ArticleContext implements Context
     {
         $article->setState(ArticleInterface::STATE_ARCHIVED);
         $this->manager->flush();
+    }
+
+    /**
+     * The codes Sylius gives the products it creates by name.
+     *
+     * @param array<string> $names
+     *
+     * @return list<string>
+     */
+    private function productCodes(array $names): array
+    {
+        return array_values(array_map(StringInflector::nameToUppercaseCode(...), $names));
     }
 
     /** Uploads a file of the fixtures as the editor does, and returns its path. */

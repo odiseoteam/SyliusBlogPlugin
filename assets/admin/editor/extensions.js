@@ -6,6 +6,7 @@ import { TextAlign } from '@tiptap/extension-text-align';
 import { Placeholder } from '@tiptap/extensions';
 import { SlashMenu } from './block_menu.js';
 import { Callout } from './callout.js';
+import { Cta } from './cta.js';
 import { BlockMover } from './drag_handle.js';
 import { Faq, FaqAnswer, FaqItem, FaqKeymap, FaqQuestion } from './faq.js';
 import { Gallery } from './gallery.js';
@@ -13,6 +14,7 @@ import { Html } from './html.js';
 import { Image } from './image.js';
 import { isAllowedHref } from './links.js';
 import { Product } from './product.js';
+import { ProductGrid } from './product_grid.js';
 import { Video } from './video.js';
 
 export const ALIGNMENTS = ['left', 'center', 'right'];
@@ -25,6 +27,7 @@ export function createExtensions({
     placeholder = '',
     labels = {},
     describeProduct = null,
+    describeTaxon = null,
     mediaUrl = () => null,
     blockMenu = null,
     insertButton = null,
@@ -48,6 +51,14 @@ export function createExtensions({
         Video.configure({ label: labels.video ?? 'Video' }),
         Html.configure({ label: labels.html ?? 'HTML' }),
         Product.configure({ label: labels.product ?? 'Product', describe: describeProduct }),
+        ProductGrid.configure({
+            label: labels.productGrid ?? 'Product grid',
+            layouts: labels.layouts ?? {},
+            taxonLabel: labels.taxonProducts ?? 'First %count% of %taxon%',
+            describeProduct,
+            describeTaxon,
+        }),
+        Cta.configure({ label: labels.cta ?? 'Call to action', describeProduct, describeTaxon }),
         Image.configure({ label: labels.image ?? 'Image', missingAlt: labels.missingAlt ?? 'No alt text', url: mediaUrl }),
         Gallery.configure({ label: labels.gallery ?? 'Gallery', missingAlt: labels.missingAlt ?? 'No alt text', url: mediaUrl }),
         Callout.configure({ label: labels.calloutTone ?? 'Tone', tones: labels.tones ?? {} }),

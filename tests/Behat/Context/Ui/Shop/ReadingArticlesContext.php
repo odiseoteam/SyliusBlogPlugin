@@ -11,6 +11,7 @@ use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
 use Sylius\Behat\Service\Setter\ChannelContextSetterInterface;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
 use Tests\Odiseo\SyliusBlogPlugin\Behat\Page\Shop\Article\ShowPageInterface;
 use Webmozart\Assert\Assert;
 
@@ -94,6 +95,44 @@ final class ReadingArticlesContext implements Context
     public function iShouldNotSeeTheProductInIt(ProductInterface $product): void
     {
         Assert::false($this->showPage->hasProduct((string) $product->getName()));
+    }
+
+    #[Then('I should see a grid of the products :first, :second and :third in it')]
+    #[Then('I should see a grid of the products :first and :second in it')]
+    #[Then('I should see a grid of the product :first in it')]
+    public function iShouldSeeAGridOfTheProductsInIt(string ...$names): void
+    {
+        Assert::same($this->showPage->getProductsOfGrid('grid'), $names);
+    }
+
+    #[Then('I should see a carousel of the products :first and :second in it')]
+    public function iShouldSeeACarouselOfTheProductsInIt(string ...$names): void
+    {
+        Assert::same($this->showPage->getProductsOfGrid('carousel'), $names);
+    }
+
+    #[Then('I should see the button :text leading to the product :product')]
+    public function iShouldSeeTheButtonLeadingToTheProduct(string $text, ProductInterface $product): void
+    {
+        Assert::endsWith((string) $this->showPage->getCallToAction($text), '/products/' . $product->getSlug());
+    }
+
+    #[Then('I should see the button :text leading to the taxon :taxon')]
+    public function iShouldSeeTheButtonLeadingToTheTaxon(string $text, TaxonInterface $taxon): void
+    {
+        Assert::endsWith((string) $this->showPage->getCallToAction($text), '/taxons/' . $taxon->getSlug());
+    }
+
+    #[Then('/^I should see the button "([^"]+)" leading to "([^"]+)"$/')]
+    public function iShouldSeeTheButtonLeadingTo(string $text, string $href): void
+    {
+        Assert::same($this->showPage->getCallToAction($text), $href);
+    }
+
+    #[Then('I should not see the button :text')]
+    public function iShouldNotSeeTheButton(string $text): void
+    {
+        Assert::null($this->showPage->getCallToAction($text));
     }
 
     #[Then('I should see the image :alt in it')]

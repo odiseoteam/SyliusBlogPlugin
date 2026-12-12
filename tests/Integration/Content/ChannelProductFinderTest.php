@@ -13,8 +13,10 @@ use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Core\Model\ChannelPricing;
 use Sylius\Component\Core\Model\Product;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\ProductTaxon;
 use Sylius\Component\Core\Model\ProductVariant;
 use Sylius\Component\Core\Model\ProductVariantInterface;
+use Sylius\Component\Core\Model\Taxon;
 use Tests\Odiseo\SyliusBlogPlugin\Integration\DatabaseTestCase;
 
 final class ChannelProductFinderTest extends DatabaseTestCase
@@ -63,6 +65,31 @@ final class ChannelProductFinderTest extends DatabaseTestCase
         self::assertSame(1000, $variant->getChannelPricingForChannel($this->channel)?->getPrice());
     }
 
+    public function testATaxonListsItsEnabledProductsOfTheChannelInItsOrder(): void
+    {
+        $mugs = $this->taxon('FINDER_MUGS');
+        $hidden = $this->taxon('FINDER_HIDDEN');
+        $hidden->setEnabled(false);
+        foreach (['FINDER_OLD', 'FINDER_CUP', 'FINDER_MUG', 'FINDER_POT'] as $position => $code) {
+            $product = $this->entityManager->getRepository(Product::class)->findOneBy(['code' => $code]);
+            self::assertInstanceOf(Product::class, $product);
+            $productTaxon = new ProductTaxon();
+            $productTaxon->setTaxon($mugs);
+            $productTaxon->setPosition(3 - $position);
+            $product->addProductTaxon($productTaxon);
+        }
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+        $finder = $this->finder($this->channel->getCode());
+
+        self::assertSame(['FINDER_POT', 'FINDER_MUG'], array_map(static fn (ProductInterface $product): ?string => $product->getCode(), $finder->inTaxon('FINDER_MUGS', 10)));
+        self::assertSame(['FINDER_POT'], array_map(static fn (ProductInterface $product): ?string => $product->getCode(), $finder->inTaxon('FINDER_MUGS', 1)));
+        self::assertSame('FINDER_MUGS', $finder->findTaxon('FINDER_MUGS')?->getCode());
+        self::assertNull($finder->findTaxon('FINDER_HIDDEN'));
+        self::assertSame([], $finder->inTaxon('FINDER_HIDDEN', 10));
+        self::assertSame([], $this->finder(null)->inTaxon('FINDER_MUGS', 10));
+    }
+
     public function testWithoutChannelThereAreNoProducts(): void
     {
         self::assertNull($this->finder(null)->find('FINDER_MUG'));
@@ -82,7 +109,20 @@ final class ChannelProductFinderTest extends DatabaseTestCase
             }
         };
 
-        return new ChannelProductFinder($this->entityManager, $context, Product::class);
+        return new ChannelProductFinder($this->entityManager, $context, Product::class, Taxon::class);
+    }
+
+    private function taxon(string $code): Taxon
+    {
+        $taxon = new Taxon();
+        $taxon->setCurrentLocale('en_US');
+        $taxon->setFallbackLocale('en_US');
+        $taxon->setCode($code);
+        $taxon->setName(ucfirst(strtolower($code)));
+        $taxon->setSlug(strtolower($code));
+        $this->entityManager->persist($taxon);
+
+        return $taxon;
     }
 
     /** @param list<Channel> $channels */

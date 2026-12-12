@@ -43,6 +43,72 @@
                     <select id="{{ id }}_dialog_product" class="form-select" data-odiseo-blog-editor-target="product"></select>
                     <div class="form-hint">{{ 'odiseo_blog.ui.editor.product_search_help'|trans }}</div>
                 </div>
+                <div data-odiseo-blog-editor-target="pane" data-dialog="productGrid" data-title="{{ 'odiseo_blog.ui.editor.product_grid'|trans }}" hidden>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ id }}_dialog_grid_source">{{ 'odiseo_blog.ui.editor.grid_source'|trans }}</label>
+                        <select class="form-select" id="{{ id }}_dialog_grid_source" data-odiseo-blog-editor-target="gridSource" data-action="odiseo-blog-editor#showGridSource">
+                            <option value="products">{{ 'odiseo_blog.ui.editor.grid_source_products'|trans }}</option>
+                            {% if taxon_search_url ?? null %}<option value="taxon">{{ 'odiseo_blog.ui.editor.grid_source_taxon'|trans }}</option>{% endif %}
+                        </select>
+                    </div>
+                    <div class="mb-3" data-odiseo-blog-editor-target="gridField" data-grid-source="products">
+                        <label class="form-label" for="{{ id }}_dialog_grid_products">{{ 'odiseo_blog.ui.editor.product_search'|trans }}</label>
+                        <select id="{{ id }}_dialog_grid_products" class="form-select" multiple data-odiseo-blog-editor-target="gridProducts"></select>
+                        <div class="form-hint">{{ 'odiseo_blog.ui.editor.grid_products_help'|trans({'%count%': constant('Odiseo\\SyliusBlogPlugin\\Content\\Nodes\\ProductGridNode::MAX_PRODUCTS')}) }}</div>
+                    </div>
+                    {% if taxon_search_url ?? null %}
+                        <div class="mb-3" data-odiseo-blog-editor-target="gridField" data-grid-source="taxon" hidden>
+                            <label class="form-label" for="{{ id }}_dialog_grid_taxon">{{ 'odiseo_blog.ui.editor.taxon_search'|trans }}</label>
+                            <select id="{{ id }}_dialog_grid_taxon" class="form-select" data-odiseo-blog-editor-target="gridTaxon"></select>
+                            <div class="form-hint">{{ 'odiseo_blog.ui.editor.grid_taxon_help'|trans }}</div>
+                        </div>
+                        <div class="mb-3" data-odiseo-blog-editor-target="gridField" data-grid-source="taxon" hidden>
+                            <label class="form-label" for="{{ id }}_dialog_grid_limit">{{ 'odiseo_blog.ui.editor.grid_limit'|trans }}</label>
+                            <input type="number" class="form-control" id="{{ id }}_dialog_grid_limit" min="1" max="{{ constant('Odiseo\\SyliusBlogPlugin\\Content\\Nodes\\ProductGridNode::MAX_PRODUCTS') }}" data-odiseo-blog-editor-target="gridLimit">
+                        </div>
+                    {% else %}
+                        <input type="hidden" data-odiseo-blog-editor-target="gridLimit">
+                    {% endif %}
+                    <label class="form-label" for="{{ id }}_dialog_grid_layout">{{ 'odiseo_blog.ui.editor.grid_layout'|trans }}</label>
+                    <select class="form-select" id="{{ id }}_dialog_grid_layout" data-odiseo-blog-editor-target="gridLayout">
+                        {% for layout in ['grid', 'carousel'] %}
+                            <option value="{{ layout }}">{{ ('odiseo_blog.ui.editor.grid_layout_' ~ layout)|trans }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if not (taxon_search_url ?? null) %}<select hidden data-odiseo-blog-editor-target="gridTaxon"></select>{% endif %}
+                </div>
+                <div data-odiseo-blog-editor-target="pane" data-dialog="cta" data-title="{{ 'odiseo_blog.ui.editor.cta'|trans }}" hidden>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ id }}_dialog_cta_text">{{ 'odiseo_blog.ui.editor.cta_text'|trans }}</label>
+                        <input type="text" class="form-control" id="{{ id }}_dialog_cta_text" maxlength="{{ constant('Odiseo\\SyliusBlogPlugin\\Content\\Nodes\\CtaNode::MAX_TEXT') }}" data-odiseo-blog-editor-target="ctaText">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ id }}_dialog_cta_target">{{ 'odiseo_blog.ui.editor.cta_target'|trans }}</label>
+                        <select class="form-select" id="{{ id }}_dialog_cta_target" data-odiseo-blog-editor-target="ctaTarget" data-action="odiseo-blog-editor#showCtaTarget">
+                            <option value="url">{{ 'odiseo_blog.ui.editor.cta_target_url'|trans }}</option>
+                            {% if product_search_url ?? null %}<option value="product">{{ 'odiseo_blog.ui.editor.cta_target_product'|trans }}</option>{% endif %}
+                            {% if taxon_search_url ?? null %}<option value="taxon">{{ 'odiseo_blog.ui.editor.cta_target_taxon'|trans }}</option>{% endif %}
+                        </select>
+                    </div>
+                    <div class="mb-3" data-odiseo-blog-editor-target="ctaField" data-cta-target="url">
+                        <label class="form-label" for="{{ id }}_dialog_cta_href">{{ 'odiseo_blog.ui.editor.link_address'|trans }}</label>
+                        <input type="text" class="form-control" id="{{ id }}_dialog_cta_href" inputmode="url" placeholder="https://" data-odiseo-blog-editor-target="ctaHref">
+                    </div>
+                    <div class="mb-3" data-odiseo-blog-editor-target="ctaField" data-cta-target="product" hidden>
+                        <label class="form-label" for="{{ id }}_dialog_cta_product">{{ 'odiseo_blog.ui.editor.product_search'|trans }}</label>
+                        <select id="{{ id }}_dialog_cta_product" class="form-select" data-odiseo-blog-editor-target="ctaProduct"></select>
+                    </div>
+                    <div class="mb-3" data-odiseo-blog-editor-target="ctaField" data-cta-target="taxon" hidden>
+                        <label class="form-label" for="{{ id }}_dialog_cta_taxon">{{ 'odiseo_blog.ui.editor.taxon_search'|trans }}</label>
+                        <select id="{{ id }}_dialog_cta_taxon" class="form-select" data-odiseo-blog-editor-target="ctaTaxon"></select>
+                    </div>
+                    <label class="form-label" for="{{ id }}_dialog_cta_style">{{ 'odiseo_blog.ui.editor.cta_style'|trans }}</label>
+                    <select class="form-select" id="{{ id }}_dialog_cta_style" data-odiseo-blog-editor-target="ctaStyle">
+                        {% for style in ['primary', 'secondary', 'link'] %}
+                            <option value="{{ style }}">{{ ('odiseo_blog.ui.editor.cta_style_' ~ style)|trans }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <div data-odiseo-blog-editor-target="pane" data-dialog="image" data-title="{{ 'odiseo_blog.ui.editor.image'|trans }}" hidden>
                     <img class="odiseo-blog-editor__preview img-fluid rounded d-block mx-auto mb-3" alt="" data-odiseo-blog-editor-target="imagePreview" hidden>
                     <div class="mb-3">

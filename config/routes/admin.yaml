@@ -19,6 +19,12 @@ odiseo_blog_admin_product_search:
     defaults:
         _controller: odiseo_blog.controller.admin.product_search
 
+odiseo_blog_admin_taxon_search:
+    path: /blog/taxons/search
+    methods: [GET]
+    defaults:
+        _controller: odiseo_blog.controller.admin.taxon_search
+
 odiseo_blog_admin_media_upload:
     path: /blog/media
     methods: [POST]

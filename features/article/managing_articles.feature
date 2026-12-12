@@ -179,6 +179,44 @@ Feature: Managing articles
             {"type":"doc","content":[{"type":"product","attrs":{"code":"COFFEE_MUG"}}]}
             """
 
+    @ui
+    Scenario: Being warned about products the store does not show
+        Given the store has a product "Coffee mug"
+        And the store has a product "Tea cup"
+        And the blog has an article "Brewing guide"
+        And the "Brewing guide" article shows the products "Coffee mug" and "Tea cup"
+        And the product "Tea cup" has been disabled
+        When I want to modify the "Brewing guide" article
+        Then I should be warned that the store does not show the product "TEA_CUP"
+        But I should not be warned about the product "COFFEE_MUG"
+
+    @ui @javascript
+    Scenario: Adding a grid of products with the editor
+        Given the store has a product "Coffee mug"
+        And the store has a product "Tea cup"
+        And the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I add a grid of the products "Coffee mug" and "Tea cup" to its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"productGrid","attrs":{"codes":["COFFEE_MUG","TEA_CUP"],"taxon":null,"limit":4,"layout":"grid"}}]}
+            """
+
+    @ui @javascript
+    Scenario: Adding a call to action with the editor
+        Given the store has a product "Coffee mug"
+        And the blog has an article "Brewing guide"
+        When I want to modify the "Brewing guide" article
+        And I add a call to action "Get your mug" to the product "Coffee mug" to its content in "English (United States)"
+        And I save my changes
+        Then I should be notified that it has been successfully edited
+        And the "Brewing guide" article should have this content in "English (United States)":
+            """
+            {"type":"doc","content":[{"type":"cta","attrs":{"text":"Get your mug","target":"product","href":null,"code":"COFFEE_MUG","style":"primary"}}]}
+            """
+
     @ui @javascript
     Scenario: Adding an image with the editor
         Given the blog has an article "Brewing guide"

@@ -41,9 +41,11 @@ the arrows move, Enter adds the block in place of the "/" and Escape closes the 
 | Table, divider | |
 | HTML block | HTML for what has no block of its own. The server sanitizes it when drawing it. |
 | Product | Searches the catalog by name or code. The shop shows its card while it is enabled in the channel (see [content](content.md#products)). |
+| Product grid | Up to 12 products picked one search after the other, or the first ones of a taxon, in a grid or a carousel. |
+| Call to action | A button with its text and style that leads to an address, a product or a taxon. |
 
 A callout and a FAQ are added after the list or quote the cursor is in, not inside it.
-Images, galleries, videos, HTML blocks and products show as cards; a product card shows its name and image, and
+Images, galleries, videos, HTML blocks, products, grids and calls to action show as cards; a product card shows its name and image, and
 an image or a gallery without alt text is marked. A double click, or the same block with the card selected, edits
 them. Images pasted or dropped on the text are uploaded and added where they land.
 
@@ -68,13 +70,16 @@ JSON, or an empty one for an empty document; validate it with `Odiseo\SyliusBlog
 ```php
 $builder->add('content', ContentEditorType::class, [
     'placeholder' => 'app.ui.write_the_page', // translation key; null for none
-    'product_search_url' => null, // leaves products out of the blocks
+    'product_search_url' => null, // leaves products and grids out of the blocks
+    'taxon_search_url' => null, // leaves taxons out of grids and calls to action
     'media_upload_url' => null, // leaves images and galleries out of the blocks
 ]);
 ```
 
 By default the product tool searches `odiseo_blog_admin_product_search`, an admin route that returns the code,
 name and thumbnail of up to 20 products whose code or name contains `query`, or of the codes in `code[]`.
+Taxons are searched the same way in `odiseo_blog_admin_taxon_search`, which gives each one its name under its
+parents.
 Images are uploaded to `odiseo_blog_admin_media_upload` (`POST`, with the `file` and a CSRF token of the
 `odiseo_blog_media` id), which answers with the `path`, `width` and `height` of the stored image.
 

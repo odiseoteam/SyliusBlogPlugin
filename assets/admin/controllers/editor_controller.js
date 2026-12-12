@@ -7,7 +7,9 @@ import { GALLERY_COLUMNS } from '../editor/gallery.js';
 import { IMAGE_PATH, IMAGE_SIZES } from '../editor/image.js';
 import { isAllowedHref, relOf, relTokens } from '../editor/links.js';
 import { imageFiles, MediaLibrary } from '../editor/media.js';
+import { CTA_STYLES, CTA_TARGETS, MAX_CTA_TEXT } from '../editor/cta.js';
 import { PRODUCT_CODE } from '../editor/product.js';
+import { GRID_LAYOUTS, MAX_GRID_PRODUCTS } from '../editor/product_grid.js';
 import { ProductCatalog } from '../editor/products.js';
 import { embedUrl } from '../editor/video.js';
 import { countWords, readingMinutes } from '../editor/words.js';
@@ -37,13 +39,15 @@ const COMMANDS = {
     redo: { run: (chain) => chain.redo() },
 };
 
-const DIALOGS = ['link', 'video', 'html', 'product', 'image', 'gallery'];
+const DIALOGS = ['link', 'video', 'html', 'product', 'productGrid', 'cta', 'image', 'gallery'];
 
 export default class extends Controller {
     static targets = [
         'input', 'toolbar', 'surface', 'stats', 'help', 'fallback',
         'modal', 'modalTitle', 'pane', 'modalError', 'removeLink',
         'href', 'newTab', 'nofollow', 'sponsored', 'videoSrc', 'html', 'product',
+        'gridSource', 'gridProducts', 'gridTaxon', 'gridLimit', 'gridLayout', 'gridField',
+        'ctaText', 'ctaTarget', 'ctaHref', 'ctaProduct', 'ctaTaxon', 'ctaStyle', 'ctaField',
         'imageFile', 'imagePreview', 'imageAlt', 'imageCaption', 'imageSize',
         'galleryFiles', 'galleryList', 'galleryColumns', 'galleryCaption', 'notice',
         'blockMenu', 'insertButton', 'bubbleMenu', 'dragHandle',
@@ -55,6 +59,7 @@ export default class extends Controller {
         stats: String,
         labels: Object,
         productSearchUrl: String,
+        taxonSearchUrl: String,
         mediaUploadUrl: String,
         mediaToken: String,
         mediaUrls: Object,
@@ -69,6 +74,8 @@ export default class extends Controller {
         }
 
         this.catalog = this.productSearchUrlValue ? new ProductCatalog(this.productSearchUrlValue) : null;
+        // Taxons are searched and described the same way.
+        this.taxons = this.taxonSearchUrlValue ? new ProductCatalog(this.taxonSearchUrlValue) : null;
         this.media = this.mediaUploadUrlValue
             ? new MediaLibrary({ uploadUrl: this.mediaUploadUrlValue, token: this.mediaTokenValue, urls: this.mediaUrlsValue })
             : null;
@@ -79,6 +86,7 @@ export default class extends Controller {
             placeholder: this.placeholderValue,
             labels: this.labelsValue,
             describeProduct: this.catalog ? (code) => this.catalog.describe(code) : null,
+            describeTaxon: this.taxons ? (code) => this.taxons.describe(code) : null,
             mediaUrl: (path, kind) => this.media?.url(path, kind) ?? null,
             blockMenu: this.blockMenu,
             insertButton: this.hasInsertButtonTarget ? this.insertButtonTarget : null,
@@ -130,8 +138,8 @@ export default class extends Controller {
 
     disconnect() {
         this.blockMenu?.close();
-        this.productSelect?.destroy();
-        this.productSelect = null;
+        [this.productSelect, this.gridProductsSelect, this.gridTaxonSelect, this.ctaProductSelect, this.ctaTaxonSelect].forEach((select) => select?.destroy());
+        this.productSelect = this.gridProductsSelect = this.gridTaxonSelect = this.ctaProductSelect = this.ctaTaxonSelect = null;
         this.editor?.destroy();
         this.editor = null;
     }
@@ -203,6 +211,8 @@ export default class extends Controller {
             video: () => this.applyVideo(),
             html: () => this.applyHtml(),
             product: () => this.applyProduct(),
+            productGrid: () => this.applyProductGrid(),
+            cta: () => this.applyCta(),
             image: () => this.applyImage(),
             gallery: () => this.applyGallery(),
         }[this.dialog]?.();
@@ -218,8 +228,8 @@ export default class extends Controller {
 
     // Enter in a field of the dialog applies it instead of sending the form.
     submitOnEnter(event) {
-        // Tom Select takes the Enter that picks an option.
-        if (event.key === 'Enter' && !event.defaultPrevented && event.target.tagName !== 'TEXTAREA') {
+        // Tom Select takes the Enter that picks an option; a select keeps it to choose one.
+        if (event.key === 'Enter' && !event.defaultPrevented && !['TEXTAREA', 'SELECT'].includes(event.target.tagName)) {
             this.apply(event);
         }
     }
@@ -354,6 +364,12 @@ export default class extends Controller {
         if (dialog === 'product') {
             this.selectProduct(node?.type.name === 'product' ? node.attrs.code : null);
         }
+        if (dialog === 'productGrid') {
+            this.openProductGrid(node?.type.name === 'productGrid' ? node.attrs : null);
+        }
+        if (dialog === 'cta') {
+            this.openCta(node?.type.name === 'cta' ? node.attrs : null);
+        }
         if (dialog === 'image') {
             this.openImage(node?.type.name === 'image' ? node.attrs : null);
         }
@@ -422,6 +438,81 @@ export default class extends Controller {
             return this.fail('invalidProduct');
         }
         this.editor.chain().focus().setProduct(code).run();
+
+        return true;
+    }
+
+    openProductGrid(attrs) {
+        this.gridSourceTarget.value = attrs?.taxon && !attrs.codes?.length ? 'taxon' : 'products';
+        this.gridLimitTarget.value = attrs?.limit ?? 4;
+        this.gridLayoutTarget.value = GRID_LAYOUTS.includes(attrs?.layout) ? attrs.layout : 'grid';
+        this.gridProductsSelect ??= this.catalog ? this.searchSelect(this.gridProductsTarget, this.catalog, MAX_GRID_PRODUCTS) : null;
+        this.gridTaxonSelect ??= this.taxons ? this.searchSelect(this.gridTaxonTarget, this.taxons, 1) : null;
+        this.choose(this.gridProductsSelect, this.catalog, attrs?.codes ?? []);
+        this.choose(this.gridTaxonSelect, this.taxons, attrs?.taxon ? [attrs.taxon] : []);
+        this.showGridSource();
+    }
+
+    /** Shows the field of the source of the grid: chosen products, or a taxon. */
+    showGridSource() {
+        this.gridFieldTargets.forEach((field) => { field.hidden = field.dataset.gridSource !== this.gridSourceTarget.value; });
+    }
+
+    applyProductGrid() {
+        const limit = Number.parseInt(this.gridLimitTarget.value, 10);
+        const attrs = { codes: [], taxon: null, limit: Number.isInteger(limit) ? Math.min(Math.max(limit, 1), MAX_GRID_PRODUCTS) : 4, layout: this.gridLayoutTarget.value };
+        if (this.gridSourceTarget.value === 'taxon') {
+            attrs.taxon = this.gridTaxonSelect?.getValue() || null;
+            if (!PRODUCT_CODE.test(attrs.taxon ?? '')) {
+                return this.fail('invalidTaxon');
+            }
+        } else {
+            attrs.codes = [this.gridProductsSelect?.getValue() ?? []].flat().filter((code) => PRODUCT_CODE.test(code));
+            if (attrs.codes.length === 0) {
+                return this.fail('invalidProduct');
+            }
+        }
+        this.editor.chain().focus().setProductGrid(attrs).run();
+
+        return true;
+    }
+
+    openCta(attrs) {
+        this.ctaTextTarget.value = attrs?.text ?? '';
+        this.ctaTargetTarget.value = CTA_TARGETS.includes(attrs?.target) ? attrs.target : 'url';
+        this.ctaHrefTarget.value = attrs?.target === 'url' ? attrs.href ?? '' : '';
+        this.ctaStyleTarget.value = CTA_STYLES.includes(attrs?.style) ? attrs.style : 'primary';
+        this.ctaProductSelect ??= this.catalog ? this.searchSelect(this.ctaProductTarget, this.catalog, 1) : null;
+        this.ctaTaxonSelect ??= this.taxons ? this.searchSelect(this.ctaTaxonTarget, this.taxons, 1) : null;
+        this.choose(this.ctaProductSelect, this.catalog, attrs?.target === 'product' && attrs.code ? [attrs.code] : []);
+        this.choose(this.ctaTaxonSelect, this.taxons, attrs?.target === 'taxon' && attrs.code ? [attrs.code] : []);
+        this.showCtaTarget();
+    }
+
+    /** Shows the field of where the call to action leads: an address, a product or a taxon. */
+    showCtaTarget() {
+        this.ctaFieldTargets.forEach((field) => { field.hidden = field.dataset.ctaTarget !== this.ctaTargetTarget.value; });
+    }
+
+    applyCta() {
+        const text = this.ctaTextTarget.value.trim();
+        if (text === '' || text.length > MAX_CTA_TEXT) {
+            return this.fail('invalidCtaText');
+        }
+        const target = this.ctaTargetTarget.value;
+        const attrs = { text, target, href: null, code: null, style: this.ctaStyleTarget.value };
+        if (target === 'url') {
+            attrs.href = this.ctaHrefTarget.value.trim();
+            if (!isAllowedHref(attrs.href)) {
+                return this.fail('invalidLink');
+            }
+        } else {
+            attrs.code = (target === 'product' ? this.ctaProductSelect : this.ctaTaxonSelect)?.getValue() || null;
+            if (!PRODUCT_CODE.test(attrs.code ?? '')) {
+                return this.fail(target === 'product' ? 'invalidProduct' : 'invalidTaxon');
+            }
+        }
+        this.editor.chain().focus().setCta(attrs).run();
 
         return true;
     }
@@ -603,6 +694,35 @@ export default class extends Controller {
         }
     }
 
+    /** A search of the catalog with Tom Select, for one item or for several in the order they are picked. */
+    searchSelect(element, catalog, maxItems) {
+        return new TomSelect(element, {
+            valueField: 'code',
+            labelField: 'name',
+            searchField: ['name', 'code'],
+            maxItems,
+            // Several are picked one search after the other.
+            clearAfterSelect: maxItems > 1,
+            plugins: maxItems > 1 ? ['remove_button'] : [],
+            load: (query, callback) => { catalog.search(query).then(callback, () => callback()); },
+            render: { option: renderProduct, item: renderProduct },
+        });
+    }
+
+    /** Shows the codes as chosen, with their names once the catalog describes them. */
+    choose(select, catalog, codes) {
+        if (!select) {
+            return;
+        }
+        select.clear(true);
+        codes.forEach((code) => {
+            catalog.describe(code).then((item) => {
+                select.addOption(item ?? { code, name: code });
+                select.addItem(code, true);
+            });
+        });
+    }
+
     fail(label) {
         this.modalErrorTarget.textContent = this.labelsValue[label] ?? '';
 
@@ -616,6 +736,9 @@ export default class extends Controller {
     firstField() {
         if (this.dialog === 'product') {
             return this.productSelect?.control_input;
+        }
+        if (this.dialog === 'productGrid') {
+            return (this.gridSourceTarget.value === 'taxon' ? this.gridTaxonSelect : this.gridProductsSelect)?.control_input;
         }
         if (this.dialog === 'image' || this.dialog === 'gallery') {
             return this.paneTargets.find((pane) => !pane.hidden)?.querySelector('input[type="file"]');

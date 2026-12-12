@@ -47,4 +47,10 @@ interface ShowPageInterface extends SymfonyPageInterface
 
     /** @return list<string> */
     public function getLatestArticles(): array;
+
+    /** @return list<string> The names of the products of the grids drawn as `grid` or `carousel`. */
+    public function getProductsOfGrid(string $layout): array;
+
+    /** The address of the call to action with this text, if any. */
+    public function getCallToAction(string $text): ?string;
 }

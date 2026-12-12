@@ -1,0 +1,4 @@
+{
+    "content": "{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Our picks\"}]},{\"type\":\"productGrid\",\"attrs\":{\"codes\":[\"COFFEE_MUG\",\"TEA_CUP\"],\"taxon\":null,\"limit\":4,\"layout\":\"carousel\"}},{\"type\":\"productGrid\",\"attrs\":{\"codes\":[],\"taxon\":\"MUGS\",\"limit\":3,\"layout\":\"grid\"}},{\"type\":\"cta\",\"attrs\":{\"text\":\"Get your mug\",\"target\":\"product\",\"href\":null,\"code\":\"COFFEE_MUG\",\"style\":\"primary\"}},{\"type\":\"cta\",\"attrs\":{\"text\":\"Read the guide\",\"target\":\"url\",\"href\":\"/guide\",\"code\":null,\"style\":\"link\"}}]}",
+    "words": 2
+}

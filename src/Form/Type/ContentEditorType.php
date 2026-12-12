@@ -38,6 +38,7 @@ final class ContentEditorType extends AbstractType
         $vars['words_per_minute'] = $this->wordsPerMinute;
         $vars['placeholder'] = $options['placeholder'];
         $vars['product_search_url'] = $options['product_search_url'];
+        $vars['taxon_search_url'] = $options['taxon_search_url'];
         $vars['media_upload_url'] = $options['media_upload_url'];
         $vars['media_csrf_token_id'] = MediaUploadAction::CSRF_TOKEN_ID;
         $vars['image_mime_types'] = implode(',', $this->imageMimeTypes);
@@ -57,11 +58,14 @@ final class ContentEditorType extends AbstractType
                 'attr' => ['rows' => 12, 'class' => 'font-monospace'],
                 // Where the product dialog searches; null leaves products out of the toolbar.
                 'product_search_url' => fn (Options $options): string => $this->urlGenerator->generate('odiseo_blog_admin_product_search'),
+                // Where grids and calls to action search taxons; null leaves taxons out of them.
+                'taxon_search_url' => fn (Options $options): string => $this->urlGenerator->generate('odiseo_blog_admin_taxon_search'),
                 // Where images are uploaded; null leaves images and galleries out of the toolbar.
                 'media_upload_url' => fn (Options $options): string => $this->urlGenerator->generate('odiseo_blog_admin_media_upload'),
             ])
             ->setAllowedTypes('placeholder', ['string', 'null'])
             ->setAllowedTypes('product_search_url', ['string', 'null'])
+            ->setAllowedTypes('taxon_search_url', ['string', 'null'])
             ->setAllowedTypes('media_upload_url', ['string', 'null'])
         ;
     }

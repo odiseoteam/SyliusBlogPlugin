@@ -9,6 +9,7 @@ use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Channel\Context\ChannelNotFoundException;
 use Sylius\Component\Core\Model\ChannelInterface;
 use Sylius\Component\Core\Model\ProductInterface;
+use Sylius\Component\Core\Model\TaxonInterface;
 use Symfony\Contracts\Service\ResetInterface;
 
 /**
@@ -20,11 +21,15 @@ final class ChannelProductFinder implements ProductFinderInterface, ResetInterfa
     /** @var array<string, ProductInterface|null> */
     private array $found = [];
 
-    /** @param class-string<ProductInterface> $productClass */
+    /**
+     * @param class-string<ProductInterface> $productClass
+     * @param class-string<TaxonInterface> $taxonClass
+     */
     public function __construct(
         private readonly EntityManagerInterface $manager,
         private readonly ChannelContextInterface $channelContext,
         private readonly string $productClass,
+        private readonly string $taxonClass,
     ) {
     }
 
@@ -73,6 +78,44 @@ final class ChannelProductFinder implements ProductFinderInterface, ResetInterfa
         foreach ($products as $product) {
             $this->found[$this->key((string) $product->getCode())] = $product;
         }
+    }
+
+    public function inTaxon(string $taxonCode, int $limit): array
+    {
+        $channel = $this->channel();
+        if (null === $channel || $limit < 1) {
+            return [];
+        }
+
+        /** @var list<string> $codes */
+        $codes = $this->manager->createQueryBuilder()
+            ->select('product.code')
+            ->from($this->productClass, 'product')
+            ->innerJoin('product.productTaxons', 'productTaxon')
+            ->innerJoin('productTaxon.taxon', 'taxon')
+            ->andWhere('taxon.code = :taxon')
+            ->andWhere('taxon.enabled = true')
+            ->andWhere(':channel MEMBER OF product.channels')
+            ->andWhere('product.enabled = true')
+            ->setParameter('taxon', $taxonCode)
+            ->setParameter('channel', $channel)
+            ->orderBy('productTaxon.position', 'ASC')
+            ->addOrderBy('product.id', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        $this->preload($codes);
+
+        return array_values(array_filter(array_map($this->find(...), $codes)));
+    }
+
+    public function findTaxon(string $code): ?TaxonInterface
+    {
+        /** @var TaxonInterface|null $taxon */
+        $taxon = $this->manager->getRepository($this->taxonClass)->findOneBy(['code' => $code, 'enabled' => true]);
+
+        return $taxon;
     }
 
     public function reset(): void

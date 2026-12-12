@@ -20,7 +20,7 @@ contents, the word count and the reading time.
 | Text nodes | `paragraph` and `heading` (levels 2 to 4), both with an optional `textAlign` (`left`, `center` or `right`), and `blockquote`, `bulletList`, `orderedList`, `listItem`, `codeBlock`, `horizontalRule`, `hardBreak`, `table`, `tableRow`, `tableHeader`, `tableCell` |
 | Media | `image`: an uploaded image, with `alt`, `caption`, `size` (`small`, `medium` or `full`) and `align` (`left`, `center` or `right`); `gallery`: uploaded `images` (each with its `alt`), `columns` (2, 3 or 4) and a `caption`; `video`: a YouTube or Vimeo URL, drawn as an embed (YouTube without cookies) |
 | Blocks | `callout`: paragraphs and lists in a box with a `tone` (`info`, `success`, `warning` or `danger`), drawn as the alert of Bootstrap of that name and in Markdown as a GitHub alert (`> [!NOTE]`, `[!TIP]`, `[!WARNING]`, `[!CAUTION]`); `faq`: frequently asked questions, `faqItem` each, with a `faqQuestion` (one line of text) and a `faqAnswer` (paragraphs and lists), drawn as `<details>` that open without JavaScript and in Markdown as a `###` heading per question |
-| Catalog | `product`: the `code` of a product, drawn with the product card of the shop |
+| Catalog | `product`: the `code` of a product, drawn with the product card of the shop; `productGrid`: the `codes` of up to 12 products, or a `taxon` and a `limit` (1 to 12, 4 by default), drawn as a grid or, with `layout: carousel`, a row that scrolls sideways; `cta`: a button with a `text` (up to 100 characters) that leads to an `href` (`target: url`) or to the product or taxon of a `code` (`target: product` or `taxon`), with a `style` (`primary`, `secondary` or `link`) |
 | Marks | `bold`, `italic`, `underline`, `strike`, `code`, `link` (`href`, `rel` of nofollow, sponsored and ugc, and `target`) |
 | Escape | `html`: raw HTML, sanitized every time it is drawn |
 
@@ -66,15 +66,29 @@ implements `MediaNodeInterface`, so they are found in any content.
 A `product` node keeps only the code, so the card always shows the current name, price and image. When the
 content is drawn, the product is looked up in the current channel: if it does not exist, is disabled or is not
 in the channel, nothing is drawn. Saving only checks that the code looks like a code, so a product removed later
-just stops showing. In Markdown it is a link to the product page, and it adds no words.
+just stops showing. In Markdown it is a link to the product page followed by its price in the channel (that of
+the variant the shop shows first), and it adds no words.
+
+A `productGrid` draws the products of its `codes` in their order, leaving out those the channel doesn't show,
+or the first enabled products of its `taxon` in the order of the taxon. The carousel scrolls with CSS
+scroll snapping, without scripts. In Markdown it is a list with the name, link and price of each product.
+
+A `cta` leads to its address, or to the page of its product or taxon; when the product or the taxon isn't in
+the shop, the button is not drawn. In Markdown it is a link.
+
+The article form warns, for each language, about the products and taxons of its content that the shop leaves
+out, and why: no product or taxon has the code, it is disabled, or the product is not in a channel of the
+article. `CatalogAvailability` (`odiseo_blog.content.catalog_availability`) does this check, and the
+`odiseo_blog_unavailable_catalog(content, channels)` Twig function gives its result.
 
 Drawing is done on every request, with no cache, so the cards are never stale. The products of a document
 are loaded together before it is drawn, with what their card shows (translations, images, variants and prices),
 in three queries. Measured on the test application, an article of about 2,000 words takes 2 ms to draw; with
 10 products, 18 ms and 36 queries (the card of the shop still makes a few of its own).
 
-`ProductFinderInterface` (`odiseo_blog.content.product_finder`) looks the products up; replace it to find
-them another way. A node of your own can load what it needs in the same way by implementing
+`ProductFinderInterface` (`odiseo_blog.content.product_finder`) looks the products and taxons up; replace it to
+find them another way. `ProductPriceInterface` (`odiseo_blog.content.product_price`) gives the price written in
+Markdown. A node of your own can load what it needs in the same way by implementing
 `PreloadingNodeInterface`: its `preload()` receives the whole document before it is drawn.
 
 ## Validation
@@ -116,7 +130,7 @@ Services, all in `Odiseo\SyliusBlogPlugin\Content`:
 | `odiseo_blog.content.renderer.markdown` | Writes it as Markdown. |
 | `odiseo_blog.content.extractor.plain_text` | The text without formatting, with a blank line between blocks. |
 | `odiseo_blog.content.extractor.toc` | The headings with their anchors. The headings drawn by the HTML renderer carry the same `id`. |
-| `odiseo_blog.content.extractor.embedded_products` | The codes of the products of a document, in order and without repeats. |
+| `odiseo_blog.content.extractor.embedded_products` | The codes of the products (`extract()`) and taxons (`extractTaxons()`) of a document, in order and without repeats. |
 | `odiseo_blog.content.extractor.embedded_media` | The paths of the uploaded files a document shows, in order and without repeats. |
 | `odiseo_blog.content.word_counter` | Counts the words of a text. |
 | `odiseo_blog.content.reading_time` | Minutes to read a number of words at `words_per_minute`, rounded up. |

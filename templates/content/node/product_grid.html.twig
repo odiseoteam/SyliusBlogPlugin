@@ -1,0 +1,18 @@
+{%- if products is not empty -%}
+    <div class="odiseo-blog-product-grid my-4" data-layout="{{ layout }}">
+        {%- if layout == 'carousel' -%}
+            {#- Scrolls sideways and stops at each card, without scripts. -#}
+            <div class="d-flex gap-4 overflow-x-auto pb-3" style="scroll-snap-type: x mandatory" tabindex="0" role="region" aria-label="{{ 'odiseo_blog.ui.products'|trans }}">
+                {%- for product in products -%}
+                    <div class="flex-shrink-0" style="width: min(15rem, 75%); scroll-snap-align: start">{{ component('sylius_shop:product:card', {product: product, template: '@SyliusShop/product/common/card.html.twig'}) }}</div>
+                {%- endfor -%}
+            </div>
+        {%- else -%}
+            <div class="products-grid">
+                {%- for product in products -%}
+                    <div>{{ component('sylius_shop:product:card', {product: product, template: '@SyliusShop/product/common/card.html.twig'}) }}</div>
+                {%- endfor -%}
+            </div>
+        {%- endif -%}
+    </div>
+{%- endif -%}

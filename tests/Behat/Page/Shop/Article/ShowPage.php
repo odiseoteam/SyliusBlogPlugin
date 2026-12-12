@@ -41,6 +41,27 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
         return false;
     }
 
+    public function getProductsOfGrid(string $layout): array
+    {
+        $grid = $this->getElement('content')->find('css', sprintf('.odiseo-blog-product-grid[data-layout=%s]', json_encode($layout)));
+
+        return null === $grid ? [] : array_values(array_map(
+            static fn (NodeElement $name): string => (string) $name->getAttribute('data-test-product-name'),
+            $grid->findAll('css', '[data-test-product-name]'),
+        ));
+    }
+
+    public function getCallToAction(string $text): ?string
+    {
+        foreach ($this->getElement('content')->findAll('css', '.odiseo-blog-cta a') as $link) {
+            if ($link->getText() === $text) {
+                return $link->getAttribute('href');
+            }
+        }
+
+        return null;
+    }
+
     public function hasImage(string $alt): bool
     {
         return null !== $this->getElement('content')->find('css', sprintf('.odiseo-blog-image img[alt=%s]', json_encode($alt)));
