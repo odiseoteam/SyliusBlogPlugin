@@ -109,13 +109,43 @@ trait ContentEditorTrait
         // The search gets the focus once the dialog has opened; Bootstrap ignores closing it before.
         Assert::true($this->pantherDriver()->wait(5000, 'document.activeElement?.closest(\'.ts-wrapper\') !== null'), 'The product dialog did not open.');
 
-        $this->pantherDriver()->getClient()->getKeyboard()->sendKeys($name);
-        $option = sprintf('[data-odiseo-blog-editor-target="pane"][data-dialog="product"] .ts-dropdown .option');
-        Assert::true($this->pantherDriver()->wait(10000, sprintf('[...document.querySelectorAll(%s)].some((option) => option.textContent.includes(%s))', json_encode($option), json_encode($name))), sprintf('No product "%s" was found.', $name));
-        $this->pantherDriver()->getClient()->getKeyboard()->sendKeys(WebDriverKeys::ENTER);
+        $this->pickSearchedOption('product', $name);
 
         $modal->find('css', '[data-action="odiseo-blog-editor#apply"]')?->click();
         Assert::true($this->getDocument()->waitFor(5, static fn (): bool => !$modal->isVisible()), 'The product dialog did not close.');
+    }
+
+    /**
+     * Picks the products, in order, in the dialog of a grid and applies it.
+     *
+     * @param list<string> $names
+     */
+    public function addProductGridToContent(array $names, string $localeCode): void
+    {
+        $this->contentEditorSurface($localeCode);
+        $this->useContentEditorTool('Product grid', $localeCode);
+        $modal = $this->contentEditor($localeCode)->find('css', '.modal');
+        Assert::notNull($modal);
+        Assert::true($this->pantherDriver()->wait(5000, 'document.activeElement?.closest(\'.ts-wrapper\') !== null'), 'The product grid dialog did not open.');
+
+        foreach ($names as $name) {
+            $this->pickSearchedOption('productGrid', $name);
+        }
+        $this->applyContentDialog($modal);
+    }
+
+    /** Writes the text of a call to action, points it to the product and applies the dialog. */
+    public function addCallToActionToContent(string $text, string $productName, string $localeCode): void
+    {
+        $modal = $this->openContentDialog('Call to action', 'ctaText', $localeCode);
+        $modal->find('css', '[data-odiseo-blog-editor-target="ctaText"]')?->setValue($text);
+        $modal->find('css', '[data-odiseo-blog-editor-target="ctaTarget"]')?->selectOption('product');
+        $search = $modal->find('css', '[data-cta-target="product"] .ts-control input');
+        Assert::notNull($search, 'The call to action has no product to search.');
+        $search->click();
+
+        $this->pickSearchedOption('cta', $productName);
+        $this->applyContentDialog($modal);
     }
 
     /** Uploads the file in the image dialog, describes it and applies the dialog. */
@@ -157,6 +187,15 @@ trait ContentEditorTrait
         Assert::true($this->pantherDriver()->wait(5000, sprintf('document.activeElement?.matches(\'[data-odiseo-blog-editor-target="%s"]\') === true', $firstField)), sprintf('The dialog "%s" did not open.', $tool));
 
         return $modal;
+    }
+
+    /** Types in the search that has the focus and picks the option with the name. */
+    private function pickSearchedOption(string $dialog, string $name): void
+    {
+        $this->pantherDriver()->getClient()->getKeyboard()->sendKeys($name);
+        $option = sprintf('[data-odiseo-blog-editor-target="pane"][data-dialog="%s"] .ts-dropdown .option', $dialog);
+        Assert::true($this->pantherDriver()->wait(10000, sprintf('[...document.querySelectorAll(%s)].some((option) => option.offsetParent !== null && option.textContent.includes(%s))', json_encode($option), json_encode($name))), sprintf('Nothing called "%s" was found.', $name));
+        $this->pantherDriver()->getClient()->getKeyboard()->sendKeys(WebDriverKeys::ENTER);
     }
 
     private function applyContentDialog(NodeElement $modal): void

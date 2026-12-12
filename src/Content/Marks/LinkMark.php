@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class LinkMark extends AbstractContentMark
 {
-    private const HREF = '~^(?:https?://|mailto:|tel:|/(?!/)|#)\S*$~i';
+    public const HREF = '~^(?:https?://|mailto:|tel:|/(?!/)|#)\S*$~i';
 
     private const REL = '~^(?:nofollow|sponsored|ugc)(?: (?:nofollow|sponsored|ugc))*$~';
 

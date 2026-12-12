@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Odiseo\SyliusBlogPlugin\Content\Nodes;
 
 use Odiseo\SyliusBlogPlugin\Content\Document\Node;
+use Odiseo\SyliusBlogPlugin\Content\Product\CatalogLinks;
 use Odiseo\SyliusBlogPlugin\Content\Product\ProductFinderInterface;
 use Sylius\Component\Core\Model\ProductInterface;
-use Symfony\Component\Routing\Exception\ExceptionInterface as RoutingException;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /** A product of the catalog, drawn with the product card of the shop. Not shown when it is not in the channel. */
@@ -18,7 +17,7 @@ final class ProductNode extends AbstractContentNode implements PreloadingNodeInt
 
     public function __construct(
         private readonly ProductFinderInterface $productFinder,
-        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly CatalogLinks $links,
     ) {
     }
 
@@ -54,21 +53,8 @@ final class ProductNode extends AbstractContentNode implements PreloadingNodeInt
     public function toMarkdown(Node $node, array $children): string
     {
         $product = $this->product($node);
-        $slug = $product?->getSlug();
-        if (null === $product || null === $slug) {
-            return '';
-        }
 
-        $name = str_replace(['[', ']'], ['\\[', '\\]'], (string) $product->getName());
-
-        try {
-            $url = $this->urlGenerator->generate('sylius_shop_product_show', ['slug' => $slug], UrlGeneratorInterface::ABSOLUTE_URL);
-        } catch (RoutingException) {
-            // Outside a request of the shop there is no locale for the address.
-            return $name;
-        }
-
-        return sprintf('[%s](%s)', $name, $url);
+        return null === $product ? '' : $this->links->markdown($product);
     }
 
     /** @return list<string> */

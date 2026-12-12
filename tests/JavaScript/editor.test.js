@@ -62,6 +62,18 @@ describe('the content the editor saves', () => {
         await expectFixture('embeds');
     });
 
+    it('holds products of the catalog and calls to action', async () => {
+        createEditor({ type: 'doc', content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'Our picks' }] },
+            { type: 'productGrid', attrs: { codes: ['COFFEE_MUG', 'TEA_CUP'], layout: 'carousel' } },
+            { type: 'productGrid', attrs: { taxon: 'MUGS', limit: 3 } },
+            { type: 'cta', attrs: { text: 'Get your mug', target: 'product', code: 'COFFEE_MUG' } },
+            { type: 'cta', attrs: { text: 'Read the guide', href: '/guide', style: 'link' } },
+        ] });
+
+        await expectFixture('catalog');
+    });
+
     it('holds alignments', async () => {
         createEditor('<h2>Title</h2><p>Right</p><p>Theme</p>');
         editor.chain().setTextSelection(1).setTextAlign('center').setTextSelection(8).setTextAlign('right')

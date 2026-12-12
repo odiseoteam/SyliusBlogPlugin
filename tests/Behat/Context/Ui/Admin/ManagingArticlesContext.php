@@ -154,6 +154,18 @@ final class ManagingArticlesContext implements Context
         $this->resolveCurrentPage()->addProductToContent((string) $product->getName(), $localeCode);
     }
 
+    #[When('I add a grid of the products :first and :second to its content in :localeCode')]
+    public function iAddAGridOfTheProductsToItsContentIn(string $first, string $second, string $localeCode): void
+    {
+        $this->resolveCurrentPage()->addProductGridToContent([$first, $second], $localeCode);
+    }
+
+    #[When('I add a call to action :text to the product :product to its content in :localeCode')]
+    public function iAddACallToActionToTheProductToItsContentIn(string $text, ProductInterface $product, string $localeCode): void
+    {
+        $this->resolveCurrentPage()->addCallToActionToContent($text, (string) $product->getName(), $localeCode);
+    }
+
     #[When('I mark it as featured')]
     public function iMarkItAsFeatured(): void
     {
@@ -412,6 +424,18 @@ final class ManagingArticlesContext implements Context
     public function theImageOfTheArticleShouldBeDescribedAsIn(ArticleInterface $article, string $alt, string $localeCode): void
     {
         Assert::same($this->reload($article)->getTranslation($localeCode)->getImageAlt(), $alt);
+    }
+
+    #[Then('I should be warned that the store does not show the product :code')]
+    public function iShouldBeWarnedThatTheStoreDoesNotShowTheProduct(string $code): void
+    {
+        Assert::contains($this->resolveCurrentPage()->getCatalogWarning('en_US'), $code);
+    }
+
+    #[Then('I should not be warned about the product :code')]
+    public function iShouldNotBeWarnedAboutTheProduct(string $code): void
+    {
+        Assert::notContains($this->resolveCurrentPage()->getCatalogWarning('en_US'), $code);
     }
 
     #[Then('I should be warned that the image has no alt text in :localeName')]

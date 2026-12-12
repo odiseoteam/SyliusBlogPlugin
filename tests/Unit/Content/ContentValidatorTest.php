@@ -28,6 +28,10 @@ final class ContentValidatorTest extends TestCase
         yield 'an alignment' => [self::doc('{"type":"heading","attrs":{"level":2,"textAlign":"right"}}')];
         yield 'a video' => [self::doc('{"type":"video","attrs":{"src":"https://youtu.be/dQw4w9WgXcQ"}}')];
         yield 'a product, in the catalog or not' => [self::doc('{"type":"product","attrs":{"code":"COFFEE_MUG-2"}}')];
+        yield 'a product grid' => [self::doc('{"type":"productGrid","attrs":{"codes":["COFFEE_MUG","TEA_CUP"],"taxon":null,"limit":4,"layout":"carousel"}}')];
+        yield 'a product grid of a taxon' => [self::doc('{"type":"productGrid","attrs":{"codes":[],"taxon":"MUGS","limit":12,"layout":"grid"}}')];
+        yield 'a call to action' => [self::doc('{"type":"cta","attrs":{"text":"Get your mug","target":"product","href":null,"code":"COFFEE_MUG","style":"secondary"}}')];
+        yield 'a call to action to an address' => [self::doc('{"type":"cta","attrs":{"text":"Read","target":"url","href":"/guide","style":"link"}}')];
         yield 'a table cell' => [self::doc('{"type":"table","content":[{"type":"tableRow","content":[{"type":"tableCell","attrs":{"colspan":2,"rowspan":1,"colwidth":null}}]}]}')];
         yield 'HTML' => [self::doc('{"type":"html","attrs":{"html":"<p>Hi</p>"}}')];
         yield 'an image' => [self::doc('{"type":"image","attrs":{"path":"ab/cd/mugs.jpg","alt":"","caption":"","size":"small","width":800,"height":600}}')];
@@ -59,6 +63,17 @@ final class ContentValidatorTest extends TestCase
         yield 'a heading level' => [self::doc('{"type":"heading","attrs":{"level":1}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'heading', '{{ attribute }}' => 'level']];
         yield 'a product with an empty code' => [self::doc('{"type":"product","attrs":{"code":""}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'product', '{{ attribute }}' => 'code']];
         yield 'a product code that is not a code' => [self::doc('{"type":"product","attrs":{"code":"../etc"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'product', '{{ attribute }}' => 'code']];
+        yield 'too many products in a grid' => [self::doc('{"type":"productGrid","attrs":{"codes":["A","B","C","D","E","F","G","H","I","J","K","L","M"]}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'productGrid', '{{ attribute }}' => 'codes']];
+        yield 'a grid product code that is not a code' => [self::doc('{"type":"productGrid","attrs":{"codes":["MUG","../etc"]}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'productGrid', '{{ attribute }}' => 'codes']];
+        yield 'grid codes that are not a list' => [self::doc('{"type":"productGrid","attrs":{"codes":"MUG"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'productGrid', '{{ attribute }}' => 'codes']];
+        yield 'a grid taxon that is not a code' => [self::doc('{"type":"productGrid","attrs":{"taxon":"a b"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'productGrid', '{{ attribute }}' => 'taxon']];
+        yield 'a grid limit' => [self::doc('{"type":"productGrid","attrs":{"taxon":"MUGS","limit":13}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'productGrid', '{{ attribute }}' => 'limit']];
+        yield 'a grid layout' => [self::doc('{"type":"productGrid","attrs":{"codes":["MUG"],"layout":"masonry"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'productGrid', '{{ attribute }}' => 'layout']];
+        yield 'a call to action without text' => [self::doc('{"type":"cta","attrs":{"text":"","href":"/a"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'cta', '{{ attribute }}' => 'text']];
+        yield 'a call to action target' => [self::doc('{"type":"cta","attrs":{"text":"Go","target":"page"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'cta', '{{ attribute }}' => 'target']];
+        yield 'a javascript call to action' => [self::doc('{"type":"cta","attrs":{"text":"Go","href":"javascript:alert(1)"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'cta', '{{ attribute }}' => 'href']];
+        yield 'a call to action code that is not a code' => [self::doc('{"type":"cta","attrs":{"text":"Go","target":"product","code":"../etc"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'cta', '{{ attribute }}' => 'code']];
+        yield 'a call to action style' => [self::doc('{"type":"cta","attrs":{"text":"Go","href":"/a","style":"danger"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'cta', '{{ attribute }}' => 'style']];
         yield 'an image without path' => [self::doc('{"type":"image","attrs":{"path":""}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'image', '{{ attribute }}' => 'path']];
         yield 'an image out of the storage' => [self::doc('{"type":"image","attrs":{"path":"../../config/secrets.jpg"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'image', '{{ attribute }}' => 'path']];
         yield 'an image address' => [self::doc('{"type":"image","attrs":{"path":"https://example.com/a.jpg"}}'), 'odiseo_blog.content.invalid_attribute', ['{{ type }}' => 'image', '{{ attribute }}' => 'path']];

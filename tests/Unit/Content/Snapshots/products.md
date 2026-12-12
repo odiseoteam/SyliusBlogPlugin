@@ -1,5 +1,5 @@
 Our pick:
 
-[Coffee \[mug\]](https://shop.example.com/products/coffee-mug)
+[Coffee \[mug\]](https://shop.example.com/products/coffee-mug) — $12.00
 
 Enjoy.

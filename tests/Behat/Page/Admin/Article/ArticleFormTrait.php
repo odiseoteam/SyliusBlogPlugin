@@ -82,6 +82,11 @@ trait ArticleFormTrait
         $this->getElement('image_alt', ['%locale%' => $localeCode])->setValue($alt);
     }
 
+    public function getCatalogWarning(string $localeCode): string
+    {
+        return $this->getDocument()->find('css', sprintf('[data-test-unavailable-catalog=%s]', json_encode($localeCode)))?->getText() ?? '';
+    }
+
     public function hasMissingAltWarning(): bool
     {
         return $this->hasElement('missing_alt');
