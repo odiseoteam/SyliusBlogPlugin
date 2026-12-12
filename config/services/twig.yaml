@@ -30,6 +30,7 @@ services:
             - '@odiseo_blog.content.reading_time'
             - '@odiseo_blog.content.parser'
             - '@odiseo_blog.content.renderer.html'
+            - '@odiseo_blog.content.extractor.toc'
         tags: ['twig.runtime']
 
     odiseo_blog.twig.extension.history:

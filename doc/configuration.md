@@ -52,6 +52,17 @@ odiseo_sylius_blog:
         max_versions: 50   # saving one more deletes the oldest; at least 1
 ```
 
+## Featured articles
+
+How many featured articles the first page of the blog shows above the others. The newest ones are shown, and
+no page of the index lists them again:
+
+```yaml
+# config/packages/odiseo_sylius_blog.yaml
+odiseo_sylius_blog:
+    featured_articles: 3   # from 0 to 12; with 0 they are listed with the others
+```
+
 ## Preview
 
 How many days the link to the [preview](articles.md#preview) of an article can be shared for:

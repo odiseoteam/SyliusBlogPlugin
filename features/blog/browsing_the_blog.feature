@@ -18,6 +18,40 @@ Feature: Browsing the blog
         And I should not see the article "Secret recipe"
 
     @ui
+    Scenario: Seeing the featured articles at the top of the blog
+        Given the blog has an article "Brewing guide" published on "2026-03-10"
+        And the blog has an article "Tea time" published on "2026-05-20"
+        And the "Brewing guide" article is featured
+        When I browse the blog
+        Then I should see the featured article "Brewing guide"
+        And I should see 1 article
+        And the first article should be "Tea time"
+
+    @ui
+    Scenario: Seeing the featured articles only on the first page
+        Given the blog of the "United States" channel lists 1 articles per page
+        And the blog has an article "Brewing guide" published on "2026-03-10"
+        And the blog has an article "Tea time" published on "2026-05-20"
+        And the blog has an article "Cold brew" published on "2026-06-02"
+        And the "Brewing guide" article is featured
+        When I browse the blog
+        Then I should see the featured article "Brewing guide"
+        And the first article should be "Cold brew"
+        When I go to the page 2
+        Then I should not see featured articles
+        And the first article should be "Tea time"
+
+    @ui
+    Scenario: Finding a featured article in its category
+        Given the blog has a category "Coffee"
+        And the blog has a published article "Brewing guide"
+        And the "Brewing guide" article is in the "Coffee" category
+        And the "Brewing guide" article is featured
+        When I browse the "Coffee" category
+        Then I should not see featured articles
+        And I should see the article "Brewing guide"
+
+    @ui
     Scenario: Going through the pages of the blog
         Given the blog of the "United States" channel lists 2 articles per page
         And the blog has an article "Brewing guide" published on "2026-03-10"

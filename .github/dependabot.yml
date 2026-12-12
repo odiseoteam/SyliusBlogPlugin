@@ -14,6 +14,11 @@ updates:
       directory: "/assets/admin"
       schedule:
           interval: weekly
+    # The shop scripts, as an application installs them.
+    - package-ecosystem: npm
+      directory: "/assets/shop"
+      schedule:
+          interval: weekly
     # The tooling of the JavaScript tests.
     - package-ecosystem: npm
       directory: "/"

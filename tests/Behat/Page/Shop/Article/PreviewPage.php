@@ -32,6 +32,11 @@ final class PreviewPage extends SymfonyPage implements PreviewPageInterface
         return $this->hasElement('date');
     }
 
+    public function canBeShared(): bool
+    {
+        return null !== $this->getDocument()->find('css', '[data-test-share]');
+    }
+
     public function isMarked(): bool
     {
         return $this->hasElement('preview');

@@ -1,5 +1,6 @@
 {
     "dependencies": {
-        "@odiseoteam/sylius-blog-plugin": "file:../../../assets/admin"
+        "@odiseoteam/sylius-blog-plugin": "file:../../../assets/admin",
+        "@odiseoteam/sylius-blog-plugin-shop": "file:../../../assets/shop"
     }
 }

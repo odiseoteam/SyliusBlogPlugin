@@ -14,6 +14,9 @@ interface ArticleListPageInterface extends SymfonyPageInterface
     /** @return list<string> */
     public function getArticleTitles(): array;
 
+    /** @return list<string> */
+    public function getFeaturedArticleTitles(): array;
+
     public function getHeader(): string;
 
     public function getMessage(): string;

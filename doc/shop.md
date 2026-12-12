@@ -21,8 +21,42 @@ pages hold as many articles as the blog of the channel lists ([configuration](co
 blog is disabled, every page is a 404, and so is a category or tag not written in the language.
 
 The pages that list articles have a sidebar with the description of the blog, the search, the categories
-written in the language, the tags some article shows and the months with articles. The article page is one
-column, for reading.
+written in the language, the tags some article shows and the months with articles. The first page of the
+index shows the newest featured articles above the others, and no page lists them again
+([configuration](configuration.md#featured-articles)).
+
+## Reading an article
+
+The article page is one column, for reading:
+
+- A table of contents, from the headings of the content, when it has at least 3. Each entry leads to its
+  heading.
+- Links to share it on WhatsApp, X, LinkedIn, Facebook, Pinterest (when the article has an image) and by
+  email, and a button that copies its address. They are plain links to each network: no script of theirs is
+  loaded. The button needs the [shop assets](installation.md#5-install-the-assets); without them, it doesn't
+  show. A preview has none of them.
+- The 3 latest articles below it, without the one being read.
+
+Each is a hookable of the article page, with its settings in the hook:
+
+```yaml
+sylius_twig_hooks:
+    hooks:
+        'odiseo_blog.shop.article.show.content':
+            toc:
+                configuration:
+                    min_entries: 4
+            share:
+                configuration:
+                    networks: ['whatsapp', 'linkedin', 'email']   # which ones, and in what order
+        'odiseo_blog.shop.article.show':
+            latest:
+                props:
+                    limit: 6   # 12 at most; 0 hides them
+```
+
+The `odiseo_blog_shop:article:latest` component lists the latest articles anywhere; `exclude` leaves an article
+out. In templates, `odiseo_blog_toc(article)` gives the headings of an article with their anchors.
 
 ## Addresses
 

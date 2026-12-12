@@ -86,6 +86,12 @@ final class PreviewingArticlesContext implements Context
         Assert::false($this->previewPage->hasDate());
     }
 
+    #[Then('I should not be able to share it')]
+    public function iShouldNotBeAbleToShareIt(): void
+    {
+        Assert::false($this->previewPage->canBeShared());
+    }
+
     #[Then('I should see :title as readers do')]
     public function iShouldSeeAsReadersDo(string $title): void
     {

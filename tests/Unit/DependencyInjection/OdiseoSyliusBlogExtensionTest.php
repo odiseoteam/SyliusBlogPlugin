@@ -29,6 +29,11 @@ final class OdiseoSyliusBlogExtensionTest extends TestCase
         self::assertSame(12, $this->load([['history' => ['max_versions' => 12]]])->getParameter('odiseo_blog.history.max_versions'));
     }
 
+    public function testTheFeaturedArticlesShownApartAreAParameter(): void
+    {
+        self::assertSame(2, $this->load([['featured_articles' => 2]])->getParameter('odiseo_blog.featured_articles'));
+    }
+
     public function testNodesAndMarksOfAnApplicationAreTaggedByImplementingTheirInterface(): void
     {
         $autoconfigured = $this->load([])->getAutoconfiguredInstanceof();

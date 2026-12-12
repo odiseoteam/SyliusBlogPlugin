@@ -6,6 +6,8 @@ namespace Odiseo\SyliusBlogPlugin\Twig;
 
 use Odiseo\SyliusBlogPlugin\Content\Document\DocumentParser;
 use Odiseo\SyliusBlogPlugin\Content\Extractor\ReadingTime;
+use Odiseo\SyliusBlogPlugin\Content\Extractor\TocEntry;
+use Odiseo\SyliusBlogPlugin\Content\Extractor\TocExtractor;
 use Odiseo\SyliusBlogPlugin\Content\Renderer\HtmlRenderer;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -17,6 +19,7 @@ final class ContentRuntime implements RuntimeExtensionInterface
         private readonly ReadingTime $readingTime,
         private readonly DocumentParser $parser,
         private readonly HtmlRenderer $htmlRenderer,
+        private readonly TocExtractor $toc,
     ) {
     }
 
@@ -36,5 +39,15 @@ final class ContentRuntime implements RuntimeExtensionInterface
     public function readingTime(ArticleInterface $article): int
     {
         return $this->readingTime->minutes($article->getTranslation()->getWordCount());
+    }
+
+    /**
+     * The headings of the article in the current locale, with the anchors its content gives them.
+     *
+     * @return list<TocEntry>
+     */
+    public function toc(ArticleInterface $article): array
+    {
+        return $this->toc->extract($this->parser->parse($article->getContent()));
     }
 }

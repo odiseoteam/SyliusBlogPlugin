@@ -1,0 +1,25 @@
+{
+    "name": "@odiseoteam/sylius-blog-plugin-shop",
+    "version": "2.0.0",
+    "license": "MIT",
+    "author": "Odiseo Team",
+    "private": true,
+    "symfony": {
+        "controllers": {
+            "copy-link": {
+                "main": "controllers/copy_link_controller.js",
+                "name": "odiseo-blog-copy-link",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0.0"
+    },
+    "files": [
+        "./package.json",
+        "./controllers"
+    ]
+}

@@ -15,6 +15,8 @@ interface PreviewPageInterface extends SymfonyPageInterface
 
     public function hasDate(): bool;
 
+    public function canBeShared(): bool;
+
     /** Whether the page says it is a preview. */
     public function isMarked(): bool;
 

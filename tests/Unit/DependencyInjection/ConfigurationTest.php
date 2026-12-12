@@ -57,6 +57,19 @@ final class ConfigurationTest extends TestCase
         $this->process([['preview' => ['share_days' => [1, 30]]]]);
     }
 
+    public function testThreeFeaturedArticlesAreShownApartByDefault(): void
+    {
+        self::assertSame(3, $this->process([])['featured_articles']);
+        self::assertSame(0, $this->process([['featured_articles' => 0]])['featured_articles']);
+    }
+
+    public function testNoMoreThanTwelveFeaturedArticlesAreShownApart(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->process([['featured_articles' => 13]]);
+    }
+
     public function testTheNetworksCanBeReplaced(): void
     {
         self::assertSame(

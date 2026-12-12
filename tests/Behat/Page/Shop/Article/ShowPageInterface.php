@@ -30,4 +30,21 @@ interface ShowPageInterface extends SymfonyPageInterface
 
     /** The answer the page gives to a question, or null if it does not ask it. */
     public function getAnswer(string $question): ?string;
+
+    /** @return array<string, string> The anchor of each entry, by its text. */
+    public function getTableOfContents(): array;
+
+    public function getSectionTitle(string $anchor): ?string;
+
+    public function getShareLink(string $network): ?string;
+
+    /** The address of the page, without its query. */
+    public function getAddress(): string;
+
+    public function copyLink(): void;
+
+    public function isLinkCopied(): bool;
+
+    /** @return list<string> */
+    public function getLatestArticles(): array;
 }

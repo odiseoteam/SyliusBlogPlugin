@@ -76,3 +76,11 @@ services:
             - '%odiseo_blog.model.article_category.class%'
             - '%odiseo_blog.model.article_tag.class%'
             - '%odiseo_blog.model.author.class%'
+            - '%odiseo_blog.featured_articles%'
+
+    odiseo_blog.twig.component.shop.article.latest:
+        class: Odiseo\SyliusBlogPlugin\Twig\Component\Shop\LatestArticlesComponent
+        arguments:
+            - '@odiseo_blog.shop.listing'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_blog_shop:article:latest' }
