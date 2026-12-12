@@ -55,8 +55,7 @@ sylius_twig_hooks:
                     limit: 6   # 12 at most; 0 hides them
 ```
 
-The `odiseo_blog_shop:article:latest` component lists the latest articles anywhere; `exclude` leaves an article
-out. In templates, `odiseo_blog_toc(article)` gives the headings of an article with their anchors.
+In templates, `odiseo_blog_toc(article)` gives the headings of an article with their anchors.
 
 ## Addresses
 
@@ -72,6 +71,54 @@ every language. It comes from a decorator of Sylius' `sylius_shop.locale_switche
 reader comes from (`Referer`); without it, or outside the blog, the store decides, as always.
 
 In code, `odiseo_blog.shop.alternate_url_resolver` gives the address of a page of the blog in another language.
+
+## Articles in other pages
+
+Twig components show articles in any page of the store, as Sylius' own product lists do. None is added to the
+store's pages: hook them where you want them.
+
+| Component | Lists | Props |
+| --- | --- | --- |
+| `odiseo_blog_shop:article:latest` | The newest articles. | `limit`, `exclude` (an article) |
+| `odiseo_blog_shop:article:featured` | The newest featured articles. | `limit` |
+| `odiseo_blog_shop:article:by_category` | The newest of a category, with its subcategories. | `limit`, `category` (its code or the category) |
+| `odiseo_blog_shop:article:by_tag` | The newest with a tag. | `limit`, `tag` (its code or the tag) |
+| `odiseo_blog_shop:article:card` | One article. | `article` or `code`, `headingLevel` (2) |
+
+`limit` is 3 by default and 12 at most. They list what readers see in the channel and language of the page, and
+nothing where the blog is disabled or the category or tag doesn't exist, so a page never breaks because of
+them. For the home page:
+
+```yaml
+sylius_twig_hooks:
+    hooks:
+        'sylius_shop.homepage.index':
+            odiseo_blog_latest:
+                component: 'odiseo_blog_shop:article:latest'
+                props:
+                    limit: 3
+                configuration:
+                    title: 'app.homepage.from_the_blog'   # a translation key; the name of the list by default
+                    columns: 3
+                priority: -100
+            odiseo_blog_coffee:
+                component: 'odiseo_blog_shop:article:by_category'
+                props:
+                    category: 'COFFEE'
+                priority: -200
+```
+
+The lists are drawn by `@OdiseoSyliusBlogPlugin/shop/article/list.html.twig`, with a title and a link to see all
+of them (`link: false` in the configuration hides it). The `template` prop draws them with your own. In a
+template:
+
+```twig
+{{ component('odiseo_blog_shop:article:by_tag', {tag: 'HOT_DRINKS', limit: 4}) }}
+```
+
+Every card of the blog, in its pages and in these lists, is the `odiseo_blog_shop:article:card` component, drawn
+with the `odiseo_blog.shop.article.card` hook: `image`, `body` and `footer`. Changing a hookable there changes
+every card.
 
 ## Changing the pages
 

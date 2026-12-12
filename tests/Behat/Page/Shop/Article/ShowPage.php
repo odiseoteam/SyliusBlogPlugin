@@ -114,7 +114,7 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
 
     public function getLatestArticles(): array
     {
-        return array_values(array_map(static fn (NodeElement $title): string => $title->getText(), $this->getDocument()->findAll('css', '[data-test-latest-articles] [data-test-article-card-title]')));
+        return array_values(array_map(static fn (NodeElement $title): string => $title->getText(), $this->getDocument()->findAll('css', '[data-test-blog-articles="latest"] [data-test-article-card-title]')));
     }
 
     public function isFound(): bool

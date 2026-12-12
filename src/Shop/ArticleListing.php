@@ -42,6 +42,21 @@ final class ArticleListing
         ;
     }
 
+    /** Whether readers see the blog in the channel, before listing anything outside its pages. */
+    public function isShown(): bool
+    {
+        return $this->context->isEnabled();
+    }
+
+    /** An article readers see, by its code. */
+    public function withCode(string $code): ?ArticleInterface
+    {
+        /** @var ArticleInterface|null $article */
+        $article = $this->all()->andWhere('o.code = :code')->setParameter('code', $code)->getQuery()->getOneOrNullResult();
+
+        return $article;
+    }
+
     /**
      * The newest articles, but the one given.
      *
@@ -49,19 +64,12 @@ final class ArticleListing
      */
     public function latest(int $limit, ?ArticleInterface $except = null): array
     {
-        if ($limit < 1) {
-            return [];
-        }
-
-        $queryBuilder = $this->all()->setMaxResults($limit);
+        $queryBuilder = $this->all();
         if (null !== $except?->getId()) {
             $queryBuilder->andWhere('o != :except')->setParameter('except', $except);
         }
 
-        /** @var list<ArticleInterface> $articles */
-        $articles = $queryBuilder->getQuery()->getResult();
-
-        return $articles;
+        return $this->take($queryBuilder, $limit);
     }
 
     /**
@@ -71,12 +79,22 @@ final class ArticleListing
      */
     public function featured(int $limit): array
     {
+        return $this->take($this->all()->andWhere('o.featured = true'), $limit);
+    }
+
+    /**
+     * The first articles of a list.
+     *
+     * @return list<ArticleInterface>
+     */
+    public function take(QueryBuilder $queryBuilder, int $limit): array
+    {
         if ($limit < 1) {
             return [];
         }
 
         /** @var list<ArticleInterface> $articles */
-        $articles = $this->all()->andWhere('o.featured = true')->setMaxResults($limit)->getQuery()->getResult();
+        $articles = $queryBuilder->setMaxResults($limit)->getQuery()->getResult();
 
         return $articles;
     }

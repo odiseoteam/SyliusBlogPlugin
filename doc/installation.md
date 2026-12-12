@@ -128,6 +128,10 @@ The migrations keep the 1.x data: they rename its tables to `odiseo_blog_legacy_
 the new ones. Doctrine's schema tools ignore those tables, so `doctrine:migrations:diff` never drops
 them. The 1.x images are already in Sylius' image storage, `public/media/image`, and stay there.
 
+The partial routes of 1.x are gone: the latest articles (`odiseo_sylius_blog_plugin_shop_partial_article_index_latest`)
+are now the `odiseo_blog_shop:article:latest` component, and the categories are in the sidebar of the blog. See
+[articles in other pages](shop.md#articles-in-other-pages).
+
 Doctrine warns that the 1.x migration is executed but no longer exists. Remove it from the
 migrations table:
 

@@ -9,14 +9,22 @@ use Odiseo\SyliusBlogPlugin\Configuration\BlogChannelConfigurationProviderInterf
 use Odiseo\SyliusBlogPlugin\Entity\Article;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleAuthor;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleCategory;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleCategoryInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleInterface;
 use Odiseo\SyliusBlogPlugin\Entity\ArticleTag;
+use Odiseo\SyliusBlogPlugin\Entity\ArticleTagInterface;
+use Odiseo\SyliusBlogPlugin\Repository\ArticleCategoryRepositoryInterface;
 use Odiseo\SyliusBlogPlugin\Repository\ArticleRepositoryInterface;
+use Odiseo\SyliusBlogPlugin\Repository\ArticleTagRepositoryInterface;
 use Odiseo\SyliusBlogPlugin\Shop\ArticleListing;
 use Odiseo\SyliusBlogPlugin\Shop\BlogContext;
 use Odiseo\SyliusBlogPlugin\Shop\BlogSidebar;
 use Odiseo\SyliusBlogPlugin\Shop\LikeArticleSearch;
+use Odiseo\SyliusBlogPlugin\Twig\Component\Shop\ArticleCardComponent;
+use Odiseo\SyliusBlogPlugin\Twig\Component\Shop\CategoryArticlesComponent;
+use Odiseo\SyliusBlogPlugin\Twig\Component\Shop\FeaturedArticlesComponent;
 use Odiseo\SyliusBlogPlugin\Twig\Component\Shop\LatestArticlesComponent;
+use Odiseo\SyliusBlogPlugin\Twig\Component\Shop\TagArticlesComponent;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
@@ -144,6 +152,71 @@ final class BlogListingTest extends DatabaseTestCase
         self::assertCount(LatestArticlesComponent::MAX_LIMIT, $component->getArticles());
     }
 
+    public function testACategoryOrATagIsFoundByItsCode(): void
+    {
+        $coffee = $this->category('COFFEE');
+        $espresso = $this->category('ESPRESSO', $coffee);
+        $tag = $this->tag('HOT');
+        foreach ([$coffee, $espresso, $tag] as $resource) {
+            $this->entityManager->persist($resource);
+        }
+        $this->published('IN_ESPRESSO', 'Ristretto')->addCategory($espresso);
+        $this->published('TAGGED', 'Tea')->addTag($tag);
+        $this->entityManager->flush();
+
+        $byCategory = new CategoryArticlesComponent($this->listing(), $this->categories());
+        $byCategory->category = 'COFFEE';
+        $byCategory->findByCode();
+        $byTag = new TagArticlesComponent($this->listing(), $this->tags());
+        $byTag->tag = 'HOT';
+        $byTag->findByCode();
+        $unknown = new CategoryArticlesComponent($this->listing(), $this->categories());
+        $unknown->category = 'NOWHERE';
+        $unknown->findByCode();
+
+        self::assertSame($coffee, $byCategory->category);
+        self::assertSame(['IN_ESPRESSO'], $this->inOrder($byCategory->getArticles()));
+        self::assertSame(['TAGGED'], $this->inOrder($byTag->getArticles()));
+        self::assertNull($unknown->category);
+        self::assertSame([], $unknown->getArticles());
+    }
+
+    public function testNothingIsListedOutsideTheBlogWhereItIsDisabled(): void
+    {
+        $this->published('FEATURED', 'Featured')->setFeatured(true);
+        $configuration = $this->configurations()->getConfiguration($this->channel);
+        $configuration->setEnabled(false);
+        $this->entityManager->persist($configuration);
+        $this->entityManager->flush();
+
+        $card = new ArticleCardComponent($this->listing());
+        $card->code = 'FEATURED';
+        $card->findByCode();
+
+        self::assertSame([], (new FeaturedArticlesComponent($this->listing()))->getArticles());
+        self::assertSame([], (new LatestArticlesComponent($this->listing()))->getArticles());
+        self::assertNull($card->article);
+    }
+
+    public function testACardFindsOnlyAnArticleReadersSee(): void
+    {
+        $this->published('SEEN', 'Seen');
+        $draft = $this->article('DRAFT', 'draft');
+        $draft->addChannel($this->channel);
+        $this->entityManager->persist($draft);
+        $this->entityManager->flush();
+
+        $seen = new ArticleCardComponent($this->listing());
+        $seen->code = 'SEEN';
+        $seen->findByCode();
+        $hidden = new ArticleCardComponent($this->listing());
+        $hidden->code = 'DRAFT';
+        $hidden->findByCode();
+
+        self::assertSame('SEEN', $seen->article?->getCode());
+        self::assertNull($hidden->article);
+    }
+
     public function testTheFeaturedAreTheNewestMarkedAndCanBeLeftOutOfTheList(): void
     {
         $this->published('OLD_FEATURED', 'Old featured', '2026-01-01 10:00')->setFeatured(true);
@@ -255,6 +328,26 @@ final class BlogListingTest extends DatabaseTestCase
     {
         $repository = self::getContainer()->get('odiseo_blog.repository.article');
         self::assertInstanceOf(ArticleRepositoryInterface::class, $repository);
+
+        return $repository;
+    }
+
+    /** @return ArticleCategoryRepositoryInterface<ArticleCategoryInterface> */
+    private function categories(): ArticleCategoryRepositoryInterface
+    {
+        /** @var ArticleCategoryRepositoryInterface<ArticleCategoryInterface> $repository */
+        $repository = self::getContainer()->get('odiseo_blog.repository.article_category');
+        self::assertInstanceOf(ArticleCategoryRepositoryInterface::class, $repository);
+
+        return $repository;
+    }
+
+    /** @return ArticleTagRepositoryInterface<ArticleTagInterface> */
+    private function tags(): ArticleTagRepositoryInterface
+    {
+        /** @var ArticleTagRepositoryInterface<ArticleTagInterface> $repository */
+        $repository = self::getContainer()->get('odiseo_blog.repository.article_tag');
+        self::assertInstanceOf(ArticleTagRepositoryInterface::class, $repository);
 
         return $repository;
     }

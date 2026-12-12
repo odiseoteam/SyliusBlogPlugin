@@ -78,9 +78,39 @@ services:
             - '%odiseo_blog.model.author.class%'
             - '%odiseo_blog.featured_articles%'
 
+    odiseo_blog.twig.component.shop.article.card:
+        class: Odiseo\SyliusBlogPlugin\Twig\Component\Shop\ArticleCardComponent
+        arguments:
+            - '@odiseo_blog.shop.listing'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_blog_shop:article:card' }
+
     odiseo_blog.twig.component.shop.article.latest:
         class: Odiseo\SyliusBlogPlugin\Twig\Component\Shop\LatestArticlesComponent
         arguments:
             - '@odiseo_blog.shop.listing'
         tags:
             - { name: sylius.twig_component, key: 'odiseo_blog_shop:article:latest' }
+
+    odiseo_blog.twig.component.shop.article.featured:
+        class: Odiseo\SyliusBlogPlugin\Twig\Component\Shop\FeaturedArticlesComponent
+        arguments:
+            - '@odiseo_blog.shop.listing'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_blog_shop:article:featured' }
+
+    odiseo_blog.twig.component.shop.article.by_category:
+        class: Odiseo\SyliusBlogPlugin\Twig\Component\Shop\CategoryArticlesComponent
+        arguments:
+            - '@odiseo_blog.shop.listing'
+            - '@odiseo_blog.repository.article_category'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_blog_shop:article:by_category' }
+
+    odiseo_blog.twig.component.shop.article.by_tag:
+        class: Odiseo\SyliusBlogPlugin\Twig\Component\Shop\TagArticlesComponent
+        arguments:
+            - '@odiseo_blog.shop.listing'
+            - '@odiseo_blog.repository.article_tag'
+        tags:
+            - { name: sylius.twig_component, key: 'odiseo_blog_shop:article:by_tag' }

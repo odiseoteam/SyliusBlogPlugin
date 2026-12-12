@@ -1,0 +1,26 @@
+# The blog on the home page of the test application, as the documentation shows it.
+sylius_twig_hooks:
+    hooks:
+        'sylius_shop.homepage.index':
+            odiseo_blog_featured:
+                component: 'odiseo_blog_shop:article:featured'
+                props:
+                    limit: 3
+                priority: -100
+            odiseo_blog_latest:
+                component: 'odiseo_blog_shop:article:latest'
+                props:
+                    limit: 3
+                priority: -200
+            odiseo_blog_coffee:
+                component: 'odiseo_blog_shop:article:by_category'
+                props:
+                    category: 'COFFEE'
+                    limit: 3
+                priority: -300
+            odiseo_blog_hot_drinks:
+                component: 'odiseo_blog_shop:article:by_tag'
+                props:
+                    tag: 'HOT_DRINKS'
+                    limit: 3
+                priority: -400

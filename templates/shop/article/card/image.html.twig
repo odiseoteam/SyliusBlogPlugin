@@ -1,0 +1,5 @@
+{% set article = hookable_metadata.context.article %}
+
+<a href="{{ path('odiseo_blog_shop_article_show', {slug: article.slug}) }}" class="ratio ratio-16x9 rounded-3 overflow-hidden bg-body-tertiary" tabindex="-1" aria-hidden="true">
+    <img src="{{ odiseo_blog_image_url(article, 'odiseo_blog_card') }}" alt="" class="object-fit-cover" loading="lazy" width="800" height="450">
+</a>

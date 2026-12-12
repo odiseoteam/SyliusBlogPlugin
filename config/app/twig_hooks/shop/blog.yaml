@@ -73,7 +73,9 @@ sylius_twig_hooks:
                 props:
                     limit: 3
                     exclude: '@=_context.article'
-                    template: '@OdiseoSyliusBlogPlugin/shop/article/latest.html.twig'
+                configuration:
+                    link: false
+                    separated: true
                 priority: -100
 
         'odiseo_blog.shop.article.show.content':
@@ -101,6 +103,17 @@ sylius_twig_hooks:
                 template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/share.html.twig'
                 configuration:
                     networks: ['whatsapp', 'x', 'linkedin', 'facebook', 'pinterest', 'email']
+                priority: 0
+
+        'odiseo_blog.shop.article.card':
+            image:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/card/image.html.twig'
+                priority: 200
+            body:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/card/body.html.twig'
+                priority: 100
+            footer:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/card/footer.html.twig'
                 priority: 0
 
         # After the taxons of the store. Disable it to leave the menu as it was.
