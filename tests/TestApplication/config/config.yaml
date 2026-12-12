@@ -1,3 +1,4 @@
 imports:
     - { resource: "@OdiseoSyliusBlogPlugin/config/config.yaml" }
+    - { resource: "homepage.yaml" }
     - { resource: "services_test.php" }

@@ -11,4 +11,5 @@ imports:
     - suites/ui/reading_articles.yaml
     - suites/ui/redirecting_articles.yaml
     - suites/ui/searching_the_blog.yaml
+    - suites/ui/showing_articles_in_the_store.yaml
     - suites/ui/switching_languages.yaml

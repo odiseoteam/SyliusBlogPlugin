@@ -1,0 +1,14 @@
+{% set article = hookable_metadata.context.article %}
+{% set heading = 'h' ~ hookable_metadata.context.heading_level %}
+
+<div class="card-body px-0">
+    {% if article.mainCategory is not null and article.mainCategory.slug is not empty %}
+        <a href="{{ path('odiseo_blog_shop_category_show', {slug: article.mainCategory.slug}) }}" class="small text-uppercase fw-semibold text-decoration-none position-relative z-1">{{ article.mainCategory.name }}</a>
+    {% endif %}
+    <{{ heading }} class="h5 mt-1 mb-2">
+        <a href="{{ path('odiseo_blog_shop_article_show', {slug: article.slug}) }}" class="link-reset stretched-link" {{ sylius_test_html_attribute('article-card-title') }}>{{ article.title }}</a>
+    </{{ heading }}>
+    {% if article.excerpt is not empty %}
+        <p class="text-body-secondary mb-0">{{ article.excerpt }}</p>
+    {% endif %}
+</div>

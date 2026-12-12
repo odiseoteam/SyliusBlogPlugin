@@ -15,7 +15,7 @@
     <div class="row row-cols-1 row-cols-md-2 g-4" {{ sylius_test_html_attribute('articles') }}>
         {% for article in context.articles %}
             <div class="col">
-                {% include '@OdiseoSyliusBlogPlugin/shop/article/card.html.twig' with { article } only %}
+                {{ component('odiseo_blog_shop:article:card', { article, headingLevel: 2 }) }}
             </div>
         {% endfor %}
     </div>

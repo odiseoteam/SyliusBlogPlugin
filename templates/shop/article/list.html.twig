@@ -1,0 +1,42 @@
+{#
+ # Articles for any page of the store, from the `odiseo_blog_shop:article:*` components. The hook configuration
+ # may set `title`, `link` (false hides "See all"), `columns`, `separated` and `test_attribute`.
+ #}
+{% set configuration = hookable_metadata.configuration ?? {} %}
+{% set subject = kind == 'category' ? category : (kind == 'tag' ? tag : null) %}
+
+{% if articles is not empty %}
+    {% set marker = configuration.test_attribute ?? (subject is not null ? subject.code|lower|replace({'_': '-'}) : kind) %}
+    {% set title_id = 'odiseo-blog-' ~ marker ~ '-title' %}
+    {% if kind == 'category' %}
+        {% set all_url = subject.slug is not empty ? path('odiseo_blog_shop_category_show', {slug: subject.slug}) : null %}
+    {% elseif kind == 'tag' %}
+        {% set all_url = subject.slug is not empty ? path('odiseo_blog_shop_tag_show', {slug: subject.slug}) : null %}
+    {% else %}
+        {% set all_url = path('odiseo_blog_shop_article_index') %}
+    {% endif %}
+
+    <section class="container mb-6" aria-labelledby="{{ title_id }}" {{ sylius_test_html_attribute('blog-articles', marker) }}>
+        <div{% if configuration.separated ?? false %} class="border-top pt-5"{% endif %}>
+            <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-4">
+                <h2 id="{{ title_id }}" class="mb-0">
+                    {%- if (configuration.title ?? null) is not empty -%}
+                        {{ configuration.title|trans }}
+                    {%- elseif subject is not null -%}
+                        {{ subject.name }}
+                    {%- else -%}
+                        {{ ('odiseo_blog.ui.' ~ kind ~ '_articles')|trans }}
+                    {%- endif -%}
+                </h2>
+                {% if all_url is not null and (configuration.link ?? true) %}
+                    <a href="{{ all_url }}" class="link-body-emphasis fw-medium" {{ sylius_test_html_attribute('blog-articles-link') }}>{{ 'odiseo_blog.ui.see_all_articles'|trans }}</a>
+                {% endif %}
+            </div>
+            <div class="row row-cols-1 row-cols-md-{{ configuration.columns ?? 3 }} g-4">
+                {% for article in articles %}
+                    <div class="col">{{ component('odiseo_blog_shop:article:card', { article, headingLevel: 3 }) }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endif %}

@@ -1,0 +1,10 @@
+{% import '@OdiseoSyliusBlogPlugin/shop/macros.html.twig' as blog %}
+
+{% set article = hookable_metadata.context.article %}
+
+<div class="card-footer bg-transparent border-0 px-0 pt-0 small text-body-secondary">
+    {% if article.authors is not empty %}<span class="position-relative z-1">{{ blog.authors(article) }}</span> · {% endif %}
+    {{ blog.date(article.publishedAt) }}
+    {%- set minutes = odiseo_blog_reading_time(article) -%}
+    {%- if minutes > 0 %} · {{ 'odiseo_blog.ui.minutes_to_read'|trans({'%count%': minutes}) }}{% endif %}
+</div>

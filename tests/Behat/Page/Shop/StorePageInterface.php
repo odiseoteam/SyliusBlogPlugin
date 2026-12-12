@@ -12,4 +12,12 @@ interface StorePageInterface extends SymfonyPageInterface
 
     /** Picks a language in the header, which every page of the store has. */
     public function switchLanguage(string $code): void;
+
+    /** @return list<string> The titles of a block of articles of the blog. */
+    public function getBlogArticles(string $block): array;
+
+    public function getBlogArticlesLink(string $block): ?string;
+
+    /** Any block of articles of the blog when none is given. */
+    public function hasBlogArticles(?string $block = null): bool;
 }

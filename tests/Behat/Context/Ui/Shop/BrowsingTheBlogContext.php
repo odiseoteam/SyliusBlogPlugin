@@ -29,6 +29,12 @@ final class BrowsingTheBlogContext implements Context
         $this->currentPage = $indexPage;
     }
 
+    /** The blocks of the home page of the test application are named after the code they list. */
+    private function blockOf(?string $code): string
+    {
+        return strtolower(str_replace('_', '-', (string) $code));
+    }
+
     #[When('I browse the blog')]
     public function iBrowseTheBlog(): void
     {
@@ -88,6 +94,51 @@ final class BrowsingTheBlogContext implements Context
     public function iVisitTheStore(): void
     {
         $this->storePage->open(['_locale' => 'en_US']);
+    }
+
+    #[Then('the latest articles of the blog should be :first and :second')]
+    public function theLatestArticlesOfTheBlogShouldBe(string ...$titles): void
+    {
+        Assert::same($this->storePage->getBlogArticles('latest'), $titles);
+    }
+
+    #[Then('the featured articles of the blog should be :title')]
+    public function theFeaturedArticlesOfTheBlogShouldBe(string ...$titles): void
+    {
+        Assert::same($this->storePage->getBlogArticles('featured'), $titles);
+    }
+
+    #[Then('the articles of the :category category should be :first and :second')]
+    public function theArticlesOfTheCategoryShouldBe(ArticleCategoryInterface $category, string ...$titles): void
+    {
+        Assert::same($this->storePage->getBlogArticles($this->blockOf($category->getCode())), $titles);
+    }
+
+    #[Then('they should link to the :category category')]
+    public function theyShouldLinkToTheCategory(ArticleCategoryInterface $category): void
+    {
+        Assert::endsWith(
+            (string) $this->storePage->getBlogArticlesLink($this->blockOf($category->getCode())),
+            '/blog/category/' . $category->getTranslation('en_US')->getSlug(),
+        );
+    }
+
+    #[Then('the articles tagged with :tag should be :title')]
+    public function theArticlesTaggedWithShouldBe(ArticleTagInterface $tag, string ...$titles): void
+    {
+        Assert::same($this->storePage->getBlogArticles($this->blockOf($tag->getCode())), $titles);
+    }
+
+    #[Then('the store should show no articles of the :name category')]
+    public function theStoreShouldShowNoArticlesOfTheCategory(string $name): void
+    {
+        Assert::false($this->storePage->hasBlogArticles($this->blockOf(strtoupper($name))));
+    }
+
+    #[Then('the store should show no articles of the blog')]
+    public function theStoreShouldShowNoArticlesOfTheBlog(): void
+    {
+        Assert::false($this->storePage->hasBlogArticles());
     }
 
     #[Then('/^I should see (\d+) articles?$/')]

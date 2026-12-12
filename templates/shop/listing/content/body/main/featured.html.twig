@@ -38,7 +38,7 @@
             <div class="row row-cols-1 row-cols-md-2 g-4 mt-1">
                 {% for article in featured|slice(1) %}
                     <div class="col">
-                        {% include '@OdiseoSyliusBlogPlugin/shop/article/card.html.twig' with { article } only %}
+                        {{ component('odiseo_blog_shop:article:card', { article, headingLevel: 3 }) }}
                     </div>
                 {% endfor %}
             </div>

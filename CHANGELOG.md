@@ -33,6 +33,7 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 - Old addresses of the articles: when the slug of an article that was published changes, the old one redirects to it (301).
 - Switching the language of the store in the blog stays in the same page, at its translated slug, or goes to the index of the blog.
 - Reading an article: a table of contents from its headings (with at least 3), links to share it on WhatsApp, X, LinkedIn, Facebook, Pinterest and by email, a button that copies its address, and the latest articles below it (the `odiseo_blog_shop:article:latest` component). The button ships as the npm package in `assets/shop` (`@odiseoteam/sylius-blog-plugin-shop`). `odiseo_blog_toc(article)` gives the headings of an article.
+- Twig components to show articles in any page of the store: `odiseo_blog_shop:article:latest`, `:featured`, `:by_category` and `:by_tag` (at most 12), and `odiseo_blog_shop:article:card`, the card of every listing, drawn with the `odiseo_blog.shop.article.card` hook. None is added to the store's pages. They replace the partial routes of 1.x.
 - Featured articles above the others on the first page of the blog, as many as `odiseo_sylius_blog.featured_articles` (3 by default).
 - Installation guide in `doc/`.
 
