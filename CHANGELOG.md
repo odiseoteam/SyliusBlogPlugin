@@ -32,6 +32,8 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 - Previewing articles: **Preview** on an article opens it in the shop before readers see it, and **Share preview** gives a signed link that lasts the days chosen (`odiseo_sylius_blog.preview`). The preview is kept out of search engines and caches.
 - Old addresses of the articles: when the slug of an article that was published changes, the old one redirects to it (301).
 - Switching the language of the store in the blog stays in the same page, at its translated slug, or goes to the index of the blog.
+- Reading an article: a table of contents from its headings (with at least 3), links to share it on WhatsApp, X, LinkedIn, Facebook, Pinterest and by email, a button that copies its address, and the latest articles below it (the `odiseo_blog_shop:article:latest` component). The button ships as the npm package in `assets/shop` (`@odiseoteam/sylius-blog-plugin-shop`). `odiseo_blog_toc(article)` gives the headings of an article.
+- Featured articles above the others on the first page of the blog, as many as `odiseo_sylius_blog.featured_articles` (3 by default).
 - Installation guide in `doc/`.
 
 ### Changed

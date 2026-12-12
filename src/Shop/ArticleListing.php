@@ -42,6 +42,56 @@ final class ArticleListing
         ;
     }
 
+    /**
+     * The newest articles, but the one given.
+     *
+     * @return list<ArticleInterface>
+     */
+    public function latest(int $limit, ?ArticleInterface $except = null): array
+    {
+        if ($limit < 1) {
+            return [];
+        }
+
+        $queryBuilder = $this->all()->setMaxResults($limit);
+        if (null !== $except?->getId()) {
+            $queryBuilder->andWhere('o != :except')->setParameter('except', $except);
+        }
+
+        /** @var list<ArticleInterface> $articles */
+        $articles = $queryBuilder->getQuery()->getResult();
+
+        return $articles;
+    }
+
+    /**
+     * The newest featured articles.
+     *
+     * @return list<ArticleInterface>
+     */
+    public function featured(int $limit): array
+    {
+        if ($limit < 1) {
+            return [];
+        }
+
+        /** @var list<ArticleInterface> $articles */
+        $articles = $this->all()->andWhere('o.featured = true')->setMaxResults($limit)->getQuery()->getResult();
+
+        return $articles;
+    }
+
+    /** @param list<ArticleInterface> $articles */
+    public function allBut(array $articles): QueryBuilder
+    {
+        $queryBuilder = $this->all();
+        if ([] !== $articles) {
+            $queryBuilder->andWhere('o NOT IN (:shownApart)')->setParameter('shownApart', $articles);
+        }
+
+        return $queryBuilder;
+    }
+
     /** In the category or any of its subcategories. */
     public function inCategory(ArticleCategoryInterface $category): QueryBuilder
     {

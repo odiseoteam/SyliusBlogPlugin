@@ -73,6 +73,50 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
         return null;
     }
 
+    public function getTableOfContents(): array
+    {
+        $entries = [];
+        foreach ($this->getDocument()->findAll('css', '[data-test-article-toc] a') as $link) {
+            $entries[$link->getText()] = ltrim((string) $link->getAttribute('href'), '#');
+        }
+
+        return $entries;
+    }
+
+    public function getSectionTitle(string $anchor): ?string
+    {
+        return $this->getElement('content')->find('css', sprintf('[id=%s]', json_encode($anchor)))?->getText();
+    }
+
+    public function getShareLink(string $network): ?string
+    {
+        return $this->getDocument()->find('css', sprintf('[data-test-share=%s]', json_encode($network)))?->getAttribute('href');
+    }
+
+    public function getAddress(): string
+    {
+        return strtok($this->getSession()->getCurrentUrl(), '?') ?: '';
+    }
+
+    public function copyLink(): void
+    {
+        $button = $this->getElement('copy_link');
+        $this->getDocument()->waitFor(5, static fn (): bool => $button->isVisible());
+        $button->click();
+    }
+
+    public function isLinkCopied(): bool
+    {
+        $button = $this->getElement('copy_link');
+
+        return true === $this->getDocument()->waitFor(5, static fn (): bool => 'true' === $button->getAttribute('data-copied'));
+    }
+
+    public function getLatestArticles(): array
+    {
+        return array_values(array_map(static fn (NodeElement $title): string => $title->getText(), $this->getDocument()->findAll('css', '[data-test-latest-articles] [data-test-article-card-title]')));
+    }
+
     public function isFound(): bool
     {
         return 404 !== $this->getDriver()->getStatusCode();
@@ -89,6 +133,7 @@ final class ShowPage extends SymfonyPage implements ShowPageInterface
         /** @var array<string, string> $elements */
         $elements = array_merge(parent::getDefinedElements(), [
             'content' => '[data-test-article-content]',
+            'copy_link' => '[data-test-copy-link]',
             'title' => '[data-test-article-title]',
         ]);
 

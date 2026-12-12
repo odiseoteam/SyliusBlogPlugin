@@ -16,6 +16,7 @@ use Odiseo\SyliusBlogPlugin\Shop\ArticleListing;
 use Odiseo\SyliusBlogPlugin\Shop\BlogContext;
 use Odiseo\SyliusBlogPlugin\Shop\BlogSidebar;
 use Odiseo\SyliusBlogPlugin\Shop\LikeArticleSearch;
+use Odiseo\SyliusBlogPlugin\Twig\Component\Shop\LatestArticlesComponent;
 use Sylius\Component\Channel\Context\ChannelContextInterface;
 use Sylius\Component\Core\Model\Channel;
 use Sylius\Component\Locale\Context\LocaleContextInterface;
@@ -116,6 +117,48 @@ final class BlogListingTest extends DatabaseTestCase
         self::assertSame(['FIRST'], array_map(static fn (ArticleInterface $article): ?string => $article->getCode(), iterator_to_array($page->getCurrentPageResults(), false)));
     }
 
+    public function testTheLatestLeaveOutTheArticleGivenAndReadersDoNotSee(): void
+    {
+        $reading = $this->published('READING', 'Reading', '2026-06-10 10:00');
+        $this->published('OLD', 'Old', '2026-01-01 10:00');
+        $this->published('NEWER', 'Newer', '2026-05-01 10:00');
+        $this->published('NEWEST', 'Newest', '2026-06-01 10:00');
+        $this->published('SCHEDULED', 'Scheduled', '2026-07-01 10:00');
+        $this->entityManager->flush();
+
+        self::assertSame(['NEWEST', 'NEWER'], $this->inOrder($this->listing()->latest(2, $reading)));
+        self::assertSame(['READING', 'NEWEST'], $this->inOrder($this->listing()->latest(2)));
+        self::assertSame([], $this->listing()->latest(0));
+    }
+
+    public function testTheLatestArticlesOfAPageAreCapped(): void
+    {
+        for ($day = 1; $day <= LatestArticlesComponent::MAX_LIMIT + 1; ++$day) {
+            $this->published('DAY_' . $day, 'Day ' . $day, sprintf('2026-05-%02d 10:00', $day));
+        }
+        $this->entityManager->flush();
+
+        $component = new LatestArticlesComponent($this->listing());
+        $component->limit = 100;
+
+        self::assertCount(LatestArticlesComponent::MAX_LIMIT, $component->getArticles());
+    }
+
+    public function testTheFeaturedAreTheNewestMarkedAndCanBeLeftOutOfTheList(): void
+    {
+        $this->published('OLD_FEATURED', 'Old featured', '2026-01-01 10:00')->setFeatured(true);
+        $this->published('NEW_FEATURED', 'New featured', '2026-05-01 10:00')->setFeatured(true);
+        $this->published('PLAIN', 'Plain', '2026-06-01 10:00');
+        $this->entityManager->flush();
+
+        $featured = $this->listing()->featured(1);
+
+        self::assertSame(['NEW_FEATURED'], $this->inOrder($featured));
+        self::assertSame(['OLD_FEATURED', 'PLAIN'], $this->codes($this->listing()->allBut($featured)));
+        self::assertSame(['NEW_FEATURED', 'OLD_FEATURED', 'PLAIN'], $this->codes($this->listing()->allBut([])));
+        self::assertSame([], $this->listing()->featured(0));
+    }
+
     public function testTheSidebarListsTheMonthsWithArticlesAndTheTagsInUse(): void
     {
         $used = $this->tag('used');
@@ -175,6 +218,16 @@ final class BlogListingTest extends DatabaseTestCase
         sort($codes);
 
         return $codes;
+    }
+
+    /**
+     * @param list<ArticleInterface> $articles
+     *
+     * @return list<string|null>
+     */
+    private function inOrder(array $articles): array
+    {
+        return array_map(static fn (ArticleInterface $article): ?string => $article->getCode(), $articles);
     }
 
     private function listing(): ArticleListing

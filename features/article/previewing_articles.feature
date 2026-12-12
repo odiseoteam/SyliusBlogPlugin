@@ -15,6 +15,7 @@ Feature: Previewing articles
         And I preview it
         Then I should be previewing "Brewing guide"
         And it should have no publication date yet
+        And I should not be able to share it
 
     @ui
     Scenario: Previewing a scheduled article

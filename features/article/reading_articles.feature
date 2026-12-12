@@ -86,3 +86,48 @@ Feature: Reading articles
         Then I should see it was written by "Jane Doe"
         And I should see it is in the "Coffee" category
         And I should see it is tagged with "Hot drinks"
+
+    @ui
+    Scenario: Jumping to the sections of a long article
+        Given the "Brewing guide" article has the sections "Grind", "Water" and "Time"
+        When I read the "Brewing guide" article
+        Then the table of contents should list "Grind", "Water" and "Time"
+        And each entry of the table of contents should lead to its section
+
+    @ui
+    Scenario: Not seeing a table of contents in a short article
+        Given the "Brewing guide" article has the sections "Grind" and "Water"
+        When I read the "Brewing guide" article
+        Then I should not see a table of contents
+
+    @ui
+    Scenario: Sharing an article
+        When I read the "Brewing guide" article
+        Then I should be able to share it on WhatsApp, X, LinkedIn, Facebook and by email
+        But I should not be able to share it on Pinterest
+
+    @ui
+    Scenario: Sharing an article with an image on Pinterest
+        Given the "Brewing guide" article has the "mugs.jpg" image
+        When I read the "Brewing guide" article
+        Then I should be able to share it on Pinterest
+
+    @ui @javascript
+    Scenario: Copying the link of an article
+        When I read the "Brewing guide" article
+        And I copy its link
+        Then I should be told the link was copied
+
+    @ui
+    Scenario: Finding the latest articles after reading one
+        Given the blog has an article "Tea time" published on "2026-05-20"
+        And the blog has an article "Cold brew" published on "2026-06-02"
+        And the blog has an article "Iced latte" published on "2026-04-01"
+        And the blog has an article "Mocha" published on "2026-03-01"
+        When I read the "Brewing guide" article
+        Then I should see the latest articles "Cold brew", "Tea time" and "Iced latte"
+
+    @ui
+    Scenario: Not seeing the latest articles when there is no other
+        When I read the "Brewing guide" article
+        Then I should not see the latest articles

@@ -119,4 +119,76 @@ final class ReadingArticlesContext implements Context
     {
         Assert::same($this->showPage->getAnswer($question), $answer);
     }
+
+    #[Then('the table of contents should list :first, :second and :third')]
+    public function theTableOfContentsShouldList(string ...$titles): void
+    {
+        Assert::same(array_keys($this->showPage->getTableOfContents()), $titles);
+    }
+
+    #[Then('each entry of the table of contents should lead to its section')]
+    public function eachEntryOfTheTableOfContentsShouldLeadToItsSection(): void
+    {
+        foreach ($this->showPage->getTableOfContents() as $title => $anchor) {
+            Assert::same($this->showPage->getSectionTitle($anchor), $title);
+        }
+    }
+
+    #[Then('I should not see a table of contents')]
+    public function iShouldNotSeeATableOfContents(): void
+    {
+        Assert::same($this->showPage->getTableOfContents(), []);
+    }
+
+    #[Then('I should be able to share it on WhatsApp, X, LinkedIn, Facebook and by email')]
+    public function iShouldBeAbleToShareItOnTheNetworks(): void
+    {
+        foreach (['whatsapp', 'x', 'linkedin', 'facebook', 'email'] as $network) {
+            $this->assertSharesTheArticle($network);
+        }
+    }
+
+    #[Then('I should be able to share it on Pinterest')]
+    public function iShouldBeAbleToShareItOnPinterest(): void
+    {
+        $this->assertSharesTheArticle('pinterest');
+    }
+
+    #[Then('I should not be able to share it on Pinterest')]
+    public function iShouldNotBeAbleToShareItOnPinterest(): void
+    {
+        Assert::null($this->showPage->getShareLink('pinterest'));
+    }
+
+    #[When('I copy its link')]
+    public function iCopyItsLink(): void
+    {
+        $this->showPage->copyLink();
+    }
+
+    #[Then('I should be told the link was copied')]
+    public function iShouldBeToldTheLinkWasCopied(): void
+    {
+        Assert::true($this->showPage->isLinkCopied());
+    }
+
+    #[Then('I should see the latest articles :first, :second and :third')]
+    public function iShouldSeeTheLatestArticles(string ...$titles): void
+    {
+        Assert::same($this->showPage->getLatestArticles(), $titles);
+    }
+
+    #[Then('I should not see the latest articles')]
+    public function iShouldNotSeeTheLatestArticles(): void
+    {
+        Assert::same($this->showPage->getLatestArticles(), []);
+    }
+
+    /** The link of the network carries the address of the article. */
+    private function assertSharesTheArticle(string $network): void
+    {
+        $link = $this->showPage->getShareLink($network);
+        Assert::notNull($link, sprintf('There is no link to share on %s.', $network));
+        Assert::contains(rawurldecode($link), $this->showPage->getAddress());
+    }
 }

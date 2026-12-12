@@ -53,6 +53,7 @@ final class BlogController
         private readonly string $categoryClass,
         private readonly string $tagClass,
         private readonly string $authorClass,
+        private readonly int $featuredArticles,
     ) {
     }
 
@@ -62,7 +63,12 @@ final class BlogController
 
         $phrase = trim($request->query->getString('q'));
         if ('' === $phrase) {
-            return $this->listing($request, 'index', $this->listing->all());
+            // Shown above the list on the first page, so no page lists them.
+            $featured = $this->listing->featured($this->featuredArticles);
+
+            return $this->listing($request, 'index', $this->listing->allBut($featured), [
+                'featured' => $request->query->getInt('page', 1) > 1 ? [] : $featured,
+            ]);
         }
 
         if (mb_strlen($phrase) < ArticleSearchInterface::MIN_LENGTH) {

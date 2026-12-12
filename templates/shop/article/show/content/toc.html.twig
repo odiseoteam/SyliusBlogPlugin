@@ -1,0 +1,15 @@
+{# Hidden in articles with fewer headings than `min_entries`. #}
+{% set entries = odiseo_blog_toc(hookable_metadata.context.article) %}
+
+{% if entries|length >= hookable_metadata.configuration.min_entries|default(3) %}
+    <nav class="mb-5 p-4 rounded-3 bg-body-tertiary" aria-labelledby="odiseo-blog-toc-title" {{ sylius_test_html_attribute('article-toc') }}>
+        <h2 id="odiseo-blog-toc-title" class="h6 text-uppercase fw-semibold text-body-secondary mb-3">{{ 'odiseo_blog.ui.table_of_contents'|trans }}</h2>
+        <ol class="list-unstyled d-grid gap-2 mb-0">
+            {% for entry in entries %}
+                <li{% if entry.level > 2 %} class="{{ entry.level == 3 ? 'ps-3' : 'ps-5' }}"{% endif %}>
+                    <a href="#{{ entry.id }}" class="link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover">{{ entry.text }}</a>
+                </li>
+            {% endfor %}
+        </ol>
+    </nav>
+{% endif %}

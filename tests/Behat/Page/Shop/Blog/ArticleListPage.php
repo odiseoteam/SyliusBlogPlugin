@@ -35,7 +35,15 @@ final class ArticleListPage extends SymfonyPage implements ArticleListPageInterf
     {
         return array_values(array_map(
             static fn (NodeElement $title): string => $title->getText(),
-            $this->getDocument()->findAll('css', '[data-test-article-card] [data-test-article-card-title]'),
+            $this->getDocument()->findAll('css', '[data-test-articles] [data-test-article-card-title]'),
+        ));
+    }
+
+    public function getFeaturedArticleTitles(): array
+    {
+        return array_values(array_map(
+            static fn (NodeElement $title): string => $title->getText(),
+            $this->getDocument()->findAll('css', '[data-test-featured-articles] [data-test-article-card-title]'),
         ));
     }
 

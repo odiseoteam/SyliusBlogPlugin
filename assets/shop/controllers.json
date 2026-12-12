@@ -1,4 +1,14 @@
 {
-    "controllers": [],
+    "controllers": {
+        "@odiseoteam/sylius-blog-plugin-shop": {
+            "copy-link": {
+                "main": "controllers/copy_link_controller.js",
+                "name": "odiseo-blog-copy-link",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        }
+    },
     "entrypoints": []
 }

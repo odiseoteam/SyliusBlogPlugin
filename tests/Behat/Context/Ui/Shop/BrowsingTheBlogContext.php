@@ -102,6 +102,18 @@ final class BrowsingTheBlogContext implements Context
         Assert::same($this->currentPage->getArticleTitles()[0] ?? null, $title);
     }
 
+    #[Then('I should see the featured article :title')]
+    public function iShouldSeeTheFeaturedArticle(string $title): void
+    {
+        Assert::oneOf($title, $this->currentPage->getFeaturedArticleTitles());
+    }
+
+    #[Then('I should not see featured articles')]
+    public function iShouldNotSeeFeaturedArticles(): void
+    {
+        Assert::same($this->currentPage->getFeaturedArticleTitles(), []);
+    }
+
     #[Then('I should see the article :title')]
     public function iShouldSeeTheArticle(string $title): void
     {

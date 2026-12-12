@@ -11,5 +11,5 @@
 {% block title %}{{ heading|trim }} | {{ parent() }}{% endblock %}
 
 {% block content %}
-    {% hook 'listing' with { _prefixes: prefixes, page, articles, blog: _context.blog, sidebar, heading: heading|trim, phrase: phrase|default(null), too_short: too_short|default(false), category: category|default(null), ancestors: ancestors|default([]), tag: tag|default(null), author: author|default(null), month: month|default(null) } %}
+    {% hook 'listing' with { _prefixes: prefixes, page, articles, blog: _context.blog, sidebar, heading: heading|trim, featured: featured|default([]), phrase: phrase|default(null), too_short: too_short|default(false), category: category|default(null), ancestors: ancestors|default([]), tag: tag|default(null), author: author|default(null), month: month|default(null) } %}
 {% endblock %}

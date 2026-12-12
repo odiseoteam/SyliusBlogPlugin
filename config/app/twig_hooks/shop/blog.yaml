@@ -34,6 +34,11 @@ sylius_twig_hooks:
                 template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/pagination.html.twig'
                 priority: 100
 
+        'odiseo_blog.shop.index.listing.content.body.main':
+            featured:
+                template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/featured.html.twig'
+                priority: 250
+
         'odiseo_blog.shop.author.listing.content.body.main':
             header:
                 template: '@OdiseoSyliusBlogPlugin/shop/listing/content/body/main/author.html.twig'
@@ -63,6 +68,13 @@ sylius_twig_hooks:
             content:
                 template: '@OdiseoSyliusBlogPlugin/shop/article/show/content.html.twig'
                 priority: 0
+            latest:
+                component: 'odiseo_blog_shop:article:latest'
+                props:
+                    limit: 3
+                    exclude: '@=_context.article'
+                    template: '@OdiseoSyliusBlogPlugin/shop/article/latest.html.twig'
+                priority: -100
 
         'odiseo_blog.shop.article.show.content':
             breadcrumbs:
@@ -74,12 +86,22 @@ sylius_twig_hooks:
             image:
                 template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/image.html.twig'
                 priority: 300
+            toc:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/toc.html.twig'
+                configuration:
+                    min_entries: 3
+                priority: 250
             body:
                 template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/body.html.twig'
                 priority: 200
             tags:
                 template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/tags.html.twig'
                 priority: 100
+            share:
+                template: '@OdiseoSyliusBlogPlugin/shop/article/show/content/share.html.twig'
+                configuration:
+                    networks: ['whatsapp', 'x', 'linkedin', 'facebook', 'pinterest', 'email']
+                priority: 0
 
         # After the taxons of the store. Disable it to leave the menu as it was.
         'sylius_shop.base.header.navbar.menu':

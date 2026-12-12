@@ -245,6 +245,23 @@ final class ArticleContext implements Context
         ]]]]);
     }
 
+    #[Given('the :article article has the sections :first, :second and :third')]
+    #[Given('the :article article has the sections :first and :second')]
+    public function theArticleHasTheSections(ArticleInterface $article, string ...$titles): void
+    {
+        foreach ($titles as $title) {
+            $this->appendToContent($article, ['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [['type' => 'text', 'text' => $title]]]);
+            $this->appendToContent($article, ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'About ' . $title . '.']]]);
+        }
+    }
+
+    #[Given('the :article article is featured')]
+    public function theArticleIsFeatured(ArticleInterface $article): void
+    {
+        $article->setFeatured(true);
+        $this->manager->flush();
+    }
+
     #[Given('the :article article has been published')]
     public function theArticleHasBeenPublished(ArticleInterface $article): void
     {

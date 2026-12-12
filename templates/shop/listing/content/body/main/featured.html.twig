@@ -1,0 +1,47 @@
+{# The first one, image beside the text; the others as cards below it. #}
+{% import '@OdiseoSyliusBlogPlugin/shop/macros.html.twig' as blog %}
+
+{% set featured = hookable_metadata.context.featured %}
+
+{% if featured is not empty %}
+    <section class="mb-5 pb-5 border-bottom" aria-labelledby="odiseo-blog-featured-title" {{ sylius_test_html_attribute('featured-articles') }}>
+        <h2 id="odiseo-blog-featured-title" class="h6 text-uppercase fw-semibold text-body-secondary mb-3">{{ 'odiseo_blog.ui.featured_articles'|trans }}</h2>
+
+        {% set article = featured|first %}
+        {% set url = path('odiseo_blog_shop_article_show', {slug: article.slug}) %}
+        <article class="card border-0 position-relative" {{ sylius_test_html_attribute('article-card') }}>
+            <div class="row g-4 align-items-center">
+                <div class="col-md-6">
+                    <a href="{{ url }}" class="ratio ratio-16x9 d-block rounded-3 overflow-hidden bg-body-tertiary" tabindex="-1" aria-hidden="true">
+                        <img src="{{ odiseo_blog_image_url(article, 'odiseo_blog_card') }}" alt="" class="object-fit-cover" width="800" height="450">
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    {% if article.mainCategory is not null and article.mainCategory.slug is not empty %}
+                        <a href="{{ path('odiseo_blog_shop_category_show', {slug: article.mainCategory.slug}) }}" class="small text-uppercase fw-semibold text-decoration-none position-relative z-1">{{ article.mainCategory.name }}</a>
+                    {% endif %}
+                    <h3 class="h4 mt-1 mb-2">
+                        <a href="{{ url }}" class="link-reset stretched-link" {{ sylius_test_html_attribute('article-card-title') }}>{{ article.title }}</a>
+                    </h3>
+                    {% if article.excerpt is not empty %}
+                        <p class="text-body-secondary mb-3">{{ article.excerpt }}</p>
+                    {% endif %}
+                    <p class="small text-body-secondary mb-0">
+                        {% if article.authors is not empty %}<span class="position-relative z-1">{{ blog.authors(article) }}</span> · {% endif %}
+                        {{ blog.date(article.publishedAt) }}
+                    </p>
+                </div>
+            </div>
+        </article>
+
+        {% if featured|length > 1 %}
+            <div class="row row-cols-1 row-cols-md-2 g-4 mt-1">
+                {% for article in featured|slice(1) %}
+                    <div class="col">
+                        {% include '@OdiseoSyliusBlogPlugin/shop/article/card.html.twig' with { article } only %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endif %}

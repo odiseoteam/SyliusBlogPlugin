@@ -1,0 +1,33 @@
+{# `networks` picks the links and their order; Pinterest needs the image of the article. A preview has nothing to share yet. #}
+{% if (hookable_metadata.context.preview ?? null) is null %}
+{% set article = hookable_metadata.context.article %}
+{% set url = url('odiseo_blog_shop_article_show', {slug: article.slug}) %}
+{% set title = article.title %}
+{% set has_image = article.image is not null and article.image.path is not null %}
+{% set links = {
+    whatsapp: {label: 'WhatsApp', icon: 'odiseo-blog:brand-whatsapp', href: 'https://wa.me/?text=' ~ (title ~ ' ' ~ url)|url_encode},
+    x: {label: 'X', icon: 'tabler:brand-x', href: 'https://x.com/intent/post?text=' ~ title|url_encode ~ '&url=' ~ url|url_encode},
+    linkedin: {label: 'LinkedIn', icon: 'odiseo-blog:brand-linkedin', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' ~ url|url_encode},
+    facebook: {label: 'Facebook', icon: 'tabler:brand-facebook', href: 'https://www.facebook.com/sharer/sharer.php?u=' ~ url|url_encode},
+    pinterest: has_image ? {label: 'Pinterest', icon: 'odiseo-blog:brand-pinterest', href: 'https://www.pinterest.com/pin/create/button/?url=' ~ url|url_encode ~ '&media=' ~ absolute_url(odiseo_blog_image_url(article, 'odiseo_blog_hero'))|url_encode ~ '&description=' ~ title|url_encode} : null,
+    email: {label: 'odiseo_blog.ui.share_by_email'|trans, icon: 'tabler:mail', href: 'mailto:?subject=' ~ title|url_encode ~ '&body=' ~ url|url_encode, same_window: true},
+} %}
+
+<section class="d-flex flex-wrap align-items-center gap-2 mt-4" aria-labelledby="odiseo-blog-share-title">
+    <h2 id="odiseo-blog-share-title" class="h6 fw-semibold mb-0 me-2">{{ 'odiseo_blog.ui.share_article'|trans }}</h2>
+    {% for network in hookable_metadata.configuration.networks|default([]) %}
+        {% set link = links[network] ?? null %}
+        {% if link is not null %}
+            <a href="{{ link.href }}" class="btn btn-outline-secondary btn-sm rounded-circle p-2 lh-1" title="{{ link.label }}"{% if link.same_window is not defined %} target="_blank" rel="noopener noreferrer"{% endif %} {{ sylius_test_html_attribute('share', network) }}>
+                {{ ux_icon(link.icon, {class: 'icon', width: 18, height: 18, 'aria-hidden': 'true'}) }}
+                <span class="visually-hidden">{{ link.label }}</span>
+            </a>
+        {% endif %}
+    {% endfor %}
+    <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill d-inline-flex align-items-center gap-1" data-controller="odiseo-blog-copy-link" data-odiseo-blog-copy-link-url-value="{{ url }}" data-action="odiseo-blog-copy-link#copy" hidden {{ sylius_test_html_attribute('copy-link') }}>
+        {{ ux_icon('odiseo-blog:link', {class: 'icon', width: 16, height: 16, 'aria-hidden': 'true'}) }}
+        <span data-odiseo-blog-copy-link-target="copyLabel">{{ 'odiseo_blog.ui.copy_link'|trans }}</span>
+        <span data-odiseo-blog-copy-link-target="copiedLabel" role="status" hidden>{{ 'odiseo_blog.ui.link_copied'|trans }}</span>
+    </button>
+</section>
+{% endif %}
