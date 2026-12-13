@@ -16,12 +16,13 @@ final class OdiseoSyliusBlogExtensionTest extends TestCase
 {
     public function testTheSettingsOfTheContentAreParameters(): void
     {
-        $container = $this->load([['content' => ['max_size' => 4096, 'max_depth' => 6, 'iframe_hosts' => ['maps.example.com'], 'words_per_minute' => 250]]]);
+        $container = $this->load([['content' => ['max_size' => 4096, 'max_depth' => 6, 'iframe_hosts' => ['maps.example.com'], 'words_per_minute' => 250, 'product_card_template' => 'shop/product/blog_card.html.twig']]]);
 
         self::assertSame(4096, $container->getParameter('odiseo_blog.content.max_size'));
         self::assertSame(6, $container->getParameter('odiseo_blog.content.max_depth'));
         self::assertSame(['maps.example.com'], $container->getParameter('odiseo_blog.content.iframe_hosts'));
         self::assertSame(250, $container->getParameter('odiseo_blog.content.words_per_minute'));
+        self::assertSame('shop/product/blog_card.html.twig', $container->getParameter('odiseo_blog.content.product_card_template'));
     }
 
     public function testTheLimitOfVersionsIsAParameter(): void

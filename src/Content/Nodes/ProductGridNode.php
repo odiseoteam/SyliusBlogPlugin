@@ -23,6 +23,7 @@ final class ProductGridNode extends AbstractContentNode implements PreloadingNod
     public function __construct(
         private readonly ProductFinderInterface $productFinder,
         private readonly CatalogLinks $links,
+        private readonly string $cardTemplate = ProductNode::CARD_TEMPLATE,
     ) {
     }
 
@@ -65,6 +66,7 @@ final class ProductGridNode extends AbstractContentNode implements PreloadingNod
         return [
             'products' => $this->products($node),
             'layout' => in_array($layout, self::LAYOUTS, true) ? $layout : 'grid',
+            'card_template' => $this->cardTemplate,
         ];
     }
 

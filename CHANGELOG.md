@@ -36,6 +36,7 @@ Version 2.0 is a rewrite for Sylius 2.0–2.3, developed on `master`. 1.x stays 
 - Twig components to show articles in any page of the store: `odiseo_blog_shop:article:latest`, `:featured`, `:by_category` and `:by_tag` (at most 12), and `odiseo_blog_shop:article:card`, the card of every listing, drawn with the `odiseo_blog.shop.article.card` hook. None is added to the store's pages. They replace the partial routes of 1.x.
 - Featured articles above the others on the first page of the blog, as many as `odiseo_sylius_blog.featured_articles` (3 by default).
 - Catalog in the content: a `productGrid` node of chosen products or the first ones of a taxon, drawn as a grid or a carousel without scripts, and a `cta` node, a button to an address, a product or a taxon, hidden when the shop doesn't show its product or taxon. In Markdown, products carry their price in the channel. The editor adds them from the "Insert" menu, with a search of products and of taxons (`odiseo_blog_admin_taxon_search`), and the article form warns about the products and taxons of each language that the shop leaves out, and why.
+- Products in the content are drawn with the card of the shop, with its Twig hooks; `odiseo_sylius_blog.content.product_card_template` sets another template.
 - Installation guide in `doc/`.
 
 ### Changed

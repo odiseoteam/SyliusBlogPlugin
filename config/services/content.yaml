@@ -60,6 +60,7 @@ services:
         arguments:
             - '@odiseo_blog.content.product_finder'
             - '@odiseo_blog.content.catalog_links'
+            - '%odiseo_blog.content.product_card_template%'
         tags: ['odiseo_blog.content_node']
 
     odiseo_blog.content.node.product_grid:
@@ -67,6 +68,7 @@ services:
         arguments:
             - '@odiseo_blog.content.product_finder'
             - '@odiseo_blog.content.catalog_links'
+            - '%odiseo_blog.content.product_card_template%'
         tags: ['odiseo_blog.content_node']
 
     odiseo_blog.content.node.cta:

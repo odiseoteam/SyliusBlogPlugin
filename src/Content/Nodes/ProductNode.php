@@ -13,11 +13,15 @@ use Symfony\Component\Validator\Constraints as Assert;
 /** A product of the catalog, drawn with the product card of the shop. Not shown when it is not in the channel. */
 final class ProductNode extends AbstractContentNode implements PreloadingNodeInterface
 {
+    /** The product card of the shop, as Sylius draws it in its lists. */
+    public const CARD_TEMPLATE = '@SyliusShop/product/common/card.html.twig';
+
     public const CODE = '/^[\w-]+$/';
 
     public function __construct(
         private readonly ProductFinderInterface $productFinder,
         private readonly CatalogLinks $links,
+        private readonly string $cardTemplate = self::CARD_TEMPLATE,
     ) {
     }
 
@@ -47,7 +51,7 @@ final class ProductNode extends AbstractContentNode implements PreloadingNodeInt
 
     public function getVariables(Node $node): array
     {
-        return ['product' => $this->product($node)];
+        return ['product' => $this->product($node), 'card_template' => $this->cardTemplate];
     }
 
     public function toMarkdown(Node $node, array $children): string

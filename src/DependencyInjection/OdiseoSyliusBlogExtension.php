@@ -20,7 +20,7 @@ final class OdiseoSyliusBlogExtension extends AbstractResourceExtension implemen
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{channel_defaults: array{enabled: bool, posts_per_page: int}, content: array{max_size: int, max_depth: int, iframe_hosts: list<string>, words_per_minute: int, media: array{prune_after_days: int}}, history: array{max_versions: int}, preview: array{share_days: list<int>, default_share_days: int}, featured_articles: int, social_networks: list<string>} $config */
+        /** @var array{channel_defaults: array{enabled: bool, posts_per_page: int}, content: array{max_size: int, max_depth: int, iframe_hosts: list<string>, words_per_minute: int, product_card_template: string, media: array{prune_after_days: int}}, history: array{max_versions: int}, preview: array{share_days: list<int>, default_share_days: int}, featured_articles: int, social_networks: list<string>} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('odiseo_blog.channel_defaults.enabled', $config['channel_defaults']['enabled']);
@@ -30,6 +30,7 @@ final class OdiseoSyliusBlogExtension extends AbstractResourceExtension implemen
         $container->setParameter('odiseo_blog.content.max_depth', $config['content']['max_depth']);
         $container->setParameter('odiseo_blog.content.iframe_hosts', $config['content']['iframe_hosts']);
         $container->setParameter('odiseo_blog.content.words_per_minute', $config['content']['words_per_minute']);
+        $container->setParameter('odiseo_blog.content.product_card_template', $config['content']['product_card_template']);
         $container->setParameter('odiseo_blog.content.media.prune_after_days', $config['content']['media']['prune_after_days']);
         $container->setParameter('odiseo_blog.history.max_versions', $config['history']['max_versions']);
         $container->setParameter('odiseo_blog.preview.share_days', $config['preview']['share_days']);
